@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { generateStaticParams } from "@/app/works/[slug]/page";
-import { resolvePreviewAlt } from "@/components/ProjectPreview";
+import { resolveLocalizedAlt, resolvePreviewAlt } from "@/components/ProjectPreview";
 import { initialProjects } from "@/data/projects";
 import { describe, expect, it } from "vitest";
 
@@ -60,7 +60,13 @@ describe("Projects Detail & Case Study", () => {
       for (const item of project.gallery ?? []) {
         expect(item.src, `${project.slug} galeri yolu`).toMatch(/^\/projects\//);
         expect(publicPathExists(item.src), `${item.src} diskte yok`).toBe(true);
-        expect(item.alt.trim().length, `${item.src} alt metni boş`).toBeGreaterThan(0);
+
+        // alt: düz metin veya üç dilli nesne — her dilde boş olmamalı.
+        for (const locale of ["tr", "en", "ku"] as const) {
+          const alt = resolveLocalizedAlt(item.alt, locale);
+          expect(alt, `${item.src} alt metni (${locale}) boş`).toBeTruthy();
+          expect((alt ?? "").trim().length).toBeGreaterThan(0);
+        }
       }
     }
   });

@@ -20,6 +20,19 @@ export interface RepoMetadata {
 const FETCH_TIMEOUT_MS = 2500;
 const REVALIDATE_SECONDS = 3600;
 
+/**
+ * GitHub depo yolu güvenlik doğrulaması: yalnızca "kullanici/depo" biçimi.
+ * `..` veya fazladan `/` içeren her şey reddedilir; aksi halde slug API URL'sine
+ * enterpolasyonla path-traversal / beklenmeyen uç nokta enjekte edebilirdi.
+ */
+const GITHUB_REPO_SLUG = /^[\w.-]+\/[\w.-]+$/;
+
+function isSafeGithubSlug(slug: string): boolean {
+  if (!GITHUB_REPO_SLUG.test(slug)) return false;
+  const [owner, repo] = slug.split("/");
+  return owner !== "." && owner !== ".." && repo !== "." && repo !== "..";
+}
+
 function isEnrichmentEnabled(project: Project): boolean {
   if (project.source === "private") return false;
   if (!project.repoSlug) return false;
@@ -32,6 +45,8 @@ function isEnrichmentEnabled(project: Project): boolean {
 function buildEndpoint(project: Project): string | null {
   if (!project.repoSlug) return null;
   if (project.source === "github") {
+    // Doğrulanmamış slug asla URL'ye enterpole edilmez.
+    if (!isSafeGithubSlug(project.repoSlug)) return null;
     return `https://api.github.com/repos/${project.repoSlug}`;
   }
   if (project.source === "gitlab") {

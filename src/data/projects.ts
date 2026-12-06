@@ -13,6 +13,8 @@ import type { Project } from "@/types/project";
  *     - "github"/"gitlab" → `githubUrl` / `gitlabUrl` **ve** `repoSlug` ("kullanici/depo") zorunludur.
  *     - "private" → repo URL'si ve `repoSlug` **yazılmaz**; `client` alanına "Kurumsal / NDA" gibi
  *       genel bir ifade bırakın (müşteri sırrı ifşa etmeyin).
+ *     - Hazır GitLab ve Kurumsal / NDA şablonları dosyanın **sonundaki yorum bloğunda** durur;
+ *       yalnızca gerçek, doğrulanmış verinizle doldurup canlıya alın.
  *  3. Önizleme görselinizi `public/projects/<slug>-preview.webp` (16:10) olarak bırakın ve
  *     `previewImage` alanını `/projects/<slug>-preview.webp` yapın.
  *     (Sözleşme ve ölçüler: `public/projects/README.md`)
@@ -48,11 +50,19 @@ export const initialProjects: Project[] = [
     gallery: [
       {
         src: "/projects/chukar-engine-01.svg",
-        alt: "Chukar Engine telemetri konsolu: kare bütçesi ve bellek tahsis çubukları",
+        alt: {
+          tr: "Chukar Engine telemetri konsolu: kare bütçesi ve bellek tahsis çubukları",
+          en: "Chukar Engine telemetry console: frame budget and memory allocation bars",
+          ku: "Konsola telemetriyê ya Chukar Engine: büdceya çarçoveyê û şivên veqetandina bîrê",
+        },
       },
       {
         src: "/projects/chukar-engine-02.svg",
-        alt: "Chukar Engine halka tampon detayı: önceden tahsis edilmiş bellek dilimleri",
+        alt: {
+          tr: "Chukar Engine halka tampon detayı: önceden tahsis edilmiş bellek dilimleri",
+          en: "Chukar Engine ring buffer detail: pre-allocated memory slices",
+          ku: "Hûrgulîya bîrê ya dorpêç a Chukar Engine: dilîmên bîrê yên pêş-veqetandî",
+        },
       },
     ],
     featured: true,
@@ -131,7 +141,7 @@ export const initialProjects: Project[] = [
     previewAlt: {
       tr: "KidsCare önizlemesi: persantil gelişim eğrileri ve ölçüm eksenleri",
       en: "KidsCare preview: percentile growth curves and measurement axes",
-      ku: "Pêşdîtina KidsCare: eğerên geşepêdana persentîl û eksenên pîvanê",
+      ku: "Pêşdîtina KidsCare: xêzên geşepêdanê yên persentîl û eksenên pîvanê",
     },
     featured: true,
     highlightMetric: "Gelişim Analitiği",
@@ -154,18 +164,17 @@ export const initialProjects: Project[] = [
     ],
   },
   {
-    // ÖRNEK KAYIT — GitLab kaynağı. Gerçek GitLab deponuzun URL'si ve repoSlug'ı ile değiştirin.
     id: "proj-wecan",
     title: "WeCAN Collaborative Network",
     slug: "wecan",
     category: "individual",
-    source: "gitlab",
+    source: "github",
     language: "TypeScript",
     tagline: "Topluluk koordinasyonu ve gerçek zamanlı işbirliği ekosistemi",
     description:
       "Dağıtık ekipler için modern etkileşim, canlı oda yönetimi ve eşzamanlı veri paylaşımı sunan tam donanımlı web platformu.",
     tags: ["TypeScript", "WebSocket", "Node.js", "Tailwind"],
-    gitlabUrl: "https://gitlab.com/keklikabdullah07/weCAN",
+    githubUrl: "https://github.com/keklikabdullah07/weCAN",
     repoSlug: "keklikabdullah07/weCAN",
     previewImage: "/projects/wecan-preview.svg",
     previewAlt: {
@@ -194,17 +203,18 @@ export const initialProjects: Project[] = [
     ],
   },
   {
-    // ÖRNEK KAYIT — Kurumsal / NDA. Repo URL'si ve repoSlug YAZILMAZ; client genel ifade taşır.
     id: "proj-moi-special",
     title: "Moi Special Showcase",
     slug: "moi-special",
-    category: "corporate",
-    source: "private",
+    category: "individual",
+    source: "github",
     language: "TypeScript",
     tagline: "Küratörlü editoryal vitrin ve özel tasarım deneyimi",
     description:
       "Kişiye özel lüks ürünler için tasarlanmış; akıcı geçişler, cömert negatif alan ve sakin editoryal tipografi barındıran modern vitrin.",
     tags: ["TypeScript", "Next.js", "Tailwind", "Motion"],
+    githubUrl: "https://github.com/keklikabdullah07/moi-special",
+    repoSlug: "keklikabdullah07/moi-special",
     previewImage: "/projects/moi-special-preview.svg",
     previewAlt: {
       tr: "Moi Special önizlemesi: editoryal vitrin yerleşimi ve ürün çerçevesi",
@@ -214,7 +224,7 @@ export const initialProjects: Project[] = [
     featured: true,
     highlightMetric: "Editoryal Zanaat",
     year: "2025",
-    client: "Kurumsal / NDA",
+    client: "Özel Vitrin Tasarımı",
     discipline: "Kreatif Etkileşim",
     challenge:
       "Geleneksel kalabalık e-ticaret siteleri yerine, ürünün hikayesini ve zanaatını öne çıkaran sessiz lüks (quiet luxury) estetiğini dijitale aktarmak.",
@@ -271,3 +281,75 @@ export const initialProjects: Project[] = [
     ],
   },
 ];
+
+/*
+ * ─────────────────────────────────────────────────────────────────────────────
+ * HAZIR ŞABLONLAR — YALNIZCA GERÇEK VERİNİZLE DOLDURUN (şu an canlı DEĞİL)
+ * ─────────────────────────────────────────────────────────────────────────────
+ * Canlı `initialProjects` dizisi yalnızca doğrulanmış, gerçekten var olan
+ * kayıtları taşır. Aşağıdaki şablonlar bilerek yorum içindedir: doğrulanmamış
+ * bir depo URL'sini veya NDA iddiasını vitrine koymayın.
+ *
+ * Kullanım: şablonu kopyalayın, `initialProjects` dizisinin içine yapıştırın,
+ * `slug`/`title`/URL alanlarını kendi gerçek projenizle değiştirin ve
+ * `previewImage` dosyasını `public/projects/` altına bırakın.
+ *
+ * ── ŞABLON A — GitLab kaynağı ───────────────────────────────────────────────
+ * {
+ *   id: "proj-ornek-gitlab",
+ *   title: "Örnek GitLab Projesi",
+ *   slug: "ornek-gitlab",
+ *   category: "individual",
+ *   source: "gitlab",
+ *   language: "TypeScript",
+ *   tagline: "Tek cümlelik değer önerisi",
+ *   description: "Projenin ne yaptığını 1-2 cümleyle anlatın.",
+ *   tags: ["TypeScript", "Node.js"],
+ *   gitlabUrl: "https://gitlab.com/<kullanici>/<depo>",
+ *   repoSlug: "<kullanici>/<depo>",
+ *   previewImage: "/projects/ornek-gitlab-preview.svg",
+ *   previewAlt: {
+ *     tr: "Örnek GitLab projesi önizlemesi",
+ *     en: "Sample GitLab project preview",
+ *     ku: "Pêşdîtina projeya GitLab ya nimûne",
+ *   },
+ *   featured: false,
+ *   year: "2026",
+ *   client: "Açık Kaynak",
+ *   discipline: "Full-Stack Mühendisliği",
+ *   challenge: "…",
+ *   solution: "…",
+ *   impact: ["…", "…", "…"],
+ *   deliverables: ["…", "…"],
+ * }
+ *
+ * ── ŞABLON B — Kurumsal / NDA (private) ────────────────────────────────────
+ * Repo URL'si ve `repoSlug` YAZILMAZ; `client` genel bir ifade taşır ve
+ * müşteri sırrı ifşa edilmez.
+ * {
+ *   id: "proj-ornek-nda",
+ *   title: "Örnek Kurumsal Proje",
+ *   slug: "ornek-nda",
+ *   category: "corporate",
+ *   source: "private",
+ *   language: "TypeScript",
+ *   tagline: "Tek cümlelik değer önerisi",
+ *   description: "Müşteri adını vermeden projenin kapsamını anlatın.",
+ *   tags: ["TypeScript", "Next.js"],
+ *   previewImage: "/projects/ornek-nda-preview.svg",
+ *   previewAlt: {
+ *     tr: "Örnek kurumsal proje önizlemesi",
+ *     en: "Sample enterprise project preview",
+ *     ku: "Pêşdîtina projeya sazî ya nimûne",
+ *   },
+ *   featured: false,
+ *   year: "2026",
+ *   client: "Kurumsal / NDA",
+ *   discipline: "Kreatif Etkileşim",
+ *   challenge: "…",
+ *   solution: "…",
+ *   impact: ["…", "…", "…"],
+ *   deliverables: ["…", "…"],
+ * }
+ * ─────────────────────────────────────────────────────────────────────────────
+ */

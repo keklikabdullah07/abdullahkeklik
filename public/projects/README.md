@@ -1,8 +1,14 @@
 # public/projects — Proje Önizleme Varlıkları
 
 Bu klasör, vitrindeki her proje için **16:10** oranında önizleme görseli taşır.
-Buradaki dosyalar **örnek (yer tutucu)** editoryal SVG'lerdir; gerçek ekran görüntülerinizi
-aynı dosya adlarıyla değiştirmeniz yeterlidir — kodda başka hiçbir şey değişmez.
+Buradaki dosyalar **örnek (yer tutucu)** editoryal SVG'lerdir.
+
+**Uzantı kuralı (çelişki yok):**
+
+- Gerçek ekran görüntünüzü **aynı `.svg` dosya adıyla** bırakırsanız (ör. `chukar-engine-preview.svg`)
+  **hiçbir kod değişikliği gerekmez** — `src/data/projects.ts` içindeki `previewImage` yolu zaten doğrudur.
+- `.webp` veya `.png`'ye **geçerseniz** uzantı değiştiği için `src/data/projects.ts` içinde
+  ilgili kaydın `previewImage` (ve galeri için `gallery[].src`) yolunu yeni uzantıyla güncellemeniz **zorunludur**.
 
 ## Adlandırma sözleşmesi
 
@@ -23,8 +29,9 @@ aynı dosya adlarıyla değiştirmeniz yeterlidir — kodda başka hiçbir şey 
 ## Gerçek ekran görüntüsü takma adımları
 
 1. Ekran görüntüsünü `public/projects/<slug>-preview.webp` olarak kaydedin (eski `.svg` dosyasını silin).
-2. `src/data/projects.ts` içinde ilgili kaydın `previewImage` alanını yeni uzantıyla güncelleyin:
+2. Uzantı değiştiği için `src/data/projects.ts` içinde ilgili kaydın `previewImage` alanını güncelleyin:
    `previewImage: "/projects/<slug>-preview.webp"`
+   (Yalnızca `.svg` dosyasını aynı adla değiştirdiyseniz bu adım **gerekmez**.)
 3. `previewAlt` alanına üç dilde anlamlı bir açıklama yazın (görsel `alt` metni olarak kullanılır).
 4. Galeri için `gallery: [{ src: "/projects/<slug>-01.webp", alt: "…" }, …]` ekleyin.
 5. `npm run dev` ile `/` ve `/works/<slug>` yüzeylerini kontrol edin.

@@ -96,7 +96,7 @@ export function CuratedWorks() {
                 transition={{ duration: 0.35, ease: EASE_EDITORIAL }}
               />
             )}
-            <Terminal className="w-3.5 h-3.5 relative z-10" />
+            <Terminal className="w-3.5 h-3.5 relative z-10" aria-hidden="true" />
             <span className="relative z-10">{t.curatedWorks.tabSystems}</span>
             <span className="relative z-10 opacity-80">
               [{String(countSystems).padStart(2, "0")}]
@@ -119,7 +119,7 @@ export function CuratedWorks() {
                 transition={{ duration: 0.35, ease: EASE_EDITORIAL }}
               />
             )}
-            <Code2 className="w-3.5 h-3.5 relative z-10" />
+            <Code2 className="w-3.5 h-3.5 relative z-10" aria-hidden="true" />
             <span className="relative z-10">{t.curatedWorks.tabWeb}</span>
             <span className="relative z-10 opacity-80">[{String(countWeb).padStart(2, "0")}]</span>
           </button>
@@ -133,6 +133,8 @@ export function CuratedWorks() {
             const indexFormatted = String(index + 1).padStart(2, "0");
             const publicRepoUrl = getPublicRepoUrl(project);
             const visibleTags = project.tags.slice(0, MAX_VISIBLE_TAGS);
+            // Detay sayfası (/works/[slug]) ile aynı öncelik: liveUrl → demoUrl.
+            const liveUrl = project.liveUrl ?? project.demoUrl;
 
             return (
               <motion.article
@@ -219,23 +221,23 @@ export function CuratedWorks() {
                       className={`w-9 h-9 rounded-full border border-hairline flex items-center justify-center text-ink-muted hover:text-primary hover:border-primary transition-colors ${FOCUS_RING}`}
                     >
                       {project.source === "gitlab" ? (
-                        <GitBranch className="w-4 h-4" />
+                        <GitBranch className="w-4 h-4" aria-hidden="true" />
                       ) : (
-                        <Github className="w-4 h-4" />
+                        <Github className="w-4 h-4" aria-hidden="true" />
                       )}
                     </a>
                   )}
 
-                  {project.liveUrl && (
+                  {liveUrl && (
                     <a
-                      href={project.liveUrl}
+                      href={liveUrl}
                       target="_blank"
                       rel="noopener noreferrer"
                       title={t.curatedWorks.liveLinkLabel}
                       aria-label={t.curatedWorks.liveLinkLabel}
                       className={`w-9 h-9 rounded-full border border-hairline flex items-center justify-center text-ink-muted hover:text-primary hover:border-primary transition-colors ${FOCUS_RING}`}
                     >
-                      <ExternalLink className="w-4 h-4" />
+                      <ExternalLink className="w-4 h-4" aria-hidden="true" />
                     </a>
                   )}
 
@@ -245,7 +247,7 @@ export function CuratedWorks() {
                     aria-label={t.curatedWorks.caseStudyTitle}
                     className={`w-9 h-9 rounded-full border border-hairline flex items-center justify-center text-ink-muted hover:text-primary-contrast hover:bg-primary hover:border-primary transition-colors duration-200 ${FOCUS_RING}`}
                   >
-                    <ArrowUpRight className="w-4 h-4" />
+                    <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
                   </Link>
                 </div>
               </motion.article>

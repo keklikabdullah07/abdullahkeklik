@@ -3,8 +3,8 @@
 import { useI18n } from "@/context/LanguageContext";
 import { getProjectPreview } from "@/services/projectService";
 import type { SupportedLocale } from "@/types/i18n";
-import type { Project } from "@/types/project";
-import { useState } from "react";
+import type { LocalizedText, Project } from "@/types/project";
+import { useEffect, useRef, useState } from "react";
 import { ProjectSourceBadge } from "./ProjectSourceBadge";
 
 interface ProjectPreviewProps {
@@ -17,17 +17,29 @@ interface ProjectPreviewProps {
 }
 
 /**
- * Önizleme alt metnini çözer: düz metin, üç dilli nesne veya türetilmiş başlık.
+ * Düz metin veya üç dilli nesneyi aktif dile çözer; çözülemezse `null` döner.
+ * Hem `previewAlt` hem galeri `alt` alanları bu tek çözücüyü kullanır.
  */
-export function resolvePreviewAlt(project: Project, locale: SupportedLocale): string {
-  const alt = project.previewAlt;
-
-  if (typeof alt === "string" && alt.trim().length > 0) return alt;
+export function resolveLocalizedAlt(
+  alt: LocalizedText | string | undefined,
+  locale: SupportedLocale,
+): string | null {
+  if (typeof alt === "string") return alt.trim().length > 0 ? alt : null;
 
   if (alt && typeof alt === "object") {
     const localized = alt[locale] ?? alt.tr;
     if (localized && localized.trim().length > 0) return localized;
   }
+
+  return null;
+}
+
+/**
+ * Önizleme alt metnini çözer: düz metin, üç dilli nesne veya türetilmiş başlık.
+ */
+export function resolvePreviewAlt(project: Project, locale: SupportedLocale): string {
+  const localized = resolveLocalizedAlt(project.previewAlt, locale);
+  if (localized) return localized;
 
   const context = project.discipline ?? project.client;
   return context ? `${project.title} — ${context}` : project.title;
@@ -55,11 +67,21 @@ export function ProjectPreview({
 }: ProjectPreviewProps) {
   const { locale, t } = useI18n();
   const [failedSrc, setFailedSrc] = useState<string | null>(null);
+  const imgRef = useRef<HTMLImageElement | null>(null);
 
   const src = getProjectPreview(project);
   const showImage = Boolean(src) && failedSrc !== src;
   const alt = resolvePreviewAlt(project, locale);
   const isHero = variant === "hero";
+
+  // Hidrasyon öncesi tamamlanmış hatalı yüklemeleri yakala: `onError` olayı
+  // React bağlanmadan önce ateşlenmişse kırık görsel ikonu görünür kalırdı.
+  useEffect(() => {
+    const img = imgRef.current;
+    if (img?.complete && img.naturalWidth === 0) {
+      setFailedSrc(src);
+    }
+  }, [src]);
 
   return (
     <div
@@ -67,6 +89,7 @@ export function ProjectPreview({
     >
       {showImage ? (
         <img
+          ref={imgRef}
           src={src ?? ""}
           alt={alt}
           width={800}
@@ -96,7 +119,8 @@ export function ProjectPreview({
             >
               {getInitials(project.title)}
             </span>
-            <ProjectSourceBadge source={project.source} />
+            {/* Kaynak rozeti yalnızca hero'da: compact satırda zaten ProjectSourceBadge var. */}
+            {isHero && <ProjectSourceBadge source={project.source} />}
           </div>
 
           <div className="min-w-0">

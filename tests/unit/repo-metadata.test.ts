@@ -61,6 +61,17 @@ describe("repoMetadataService — ağ sınırları", () => {
     expect(result).toBeNull();
   });
 
+  it("path-traversal içeren GitHub repoSlug reddedilir ve fetch çağrısı yapılmaz", async () => {
+    enableRemoteFetch();
+
+    for (const slug of ["../foo/bar", "acme/..", "../../etc/passwd", "acme/engine/extra"]) {
+      const result = await fetchRepoMetadata({ ...publicGithub, repoSlug: slug });
+      expect(result, `${slug} reddedilmeli`).toBeNull();
+    }
+
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
   it("repoSlug tanımlı değilse hiçbir fetch çağrısı yapmaz", async () => {
     enableRemoteFetch();
     const result = await fetchRepoMetadata({ ...publicGithub, repoSlug: undefined });

@@ -194,10 +194,11 @@ test.describe("Partridge — Müşteri Odaklı Ana Sayfa (Spec 0032)", () => {
         .toBeGreaterThan(0);
     }
 
-    // Kaynak rozetleri — üç küratörlü kaynak da etiketlenmiş olmalı
+    // Kaynak rozetleri — canlı vitrin yalnızca doğrulanmış GitHub depoları taşır;
+    // doğrulanmamış GitLab bağlantısı veya NDA iddiası vitrinde bulunmamalıdır.
     await expect(works.getByText("GitHub").first()).toBeVisible();
-    await expect(works.getByText("GitLab").first()).toBeVisible();
-    await expect(works.getByText("Kurumsal / NDA").first()).toBeVisible();
+    await expect(works.getByText("GitLab")).toHaveCount(0);
+    await expect(works.getByText("Kurumsal / NDA")).toHaveCount(0);
 
     // 16:10 oranı korunmalı (kompakt önizleme çerçevesi)
     const firstBox = await previews.first().boundingBox();

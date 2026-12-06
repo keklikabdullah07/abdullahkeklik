@@ -19,8 +19,8 @@ export interface LocalizedText {
 export interface ProjectGalleryItem {
   /** "/projects/<slug>-01.webp" gibi public yolu */
   src: string;
-  /** Anlamlı alt metni (boş bırakılmaz) */
-  alt: string;
+  /** Anlamlı alt metni (boş bırakılmaz); düz metin veya üç dilli nesne olabilir. */
+  alt: LocalizedText | string;
 }
 
 export interface Project {
