@@ -48,6 +48,7 @@ export function EditorialHero() {
 
   return (
     <motion.section
+      aria-labelledby="hero-heading"
       variants={containerVariants}
       initial="hidden"
       animate="visible"
@@ -57,6 +58,7 @@ export function EditorialHero() {
       <div className="my-8 md:my-14">
         <div className="flex flex-col lg:flex-row items-center lg:items-center justify-between gap-10 lg:gap-16">
           <motion.h1
+            id="hero-heading"
             variants={itemVariants}
             className="text-4xl sm:text-6xl md:text-7xl lg:text-[5.25rem] xl:text-[6.25rem] font-bold tracking-[-0.035em] text-ink leading-[0.94] select-none text-left w-full lg:w-auto font-sans"
           >

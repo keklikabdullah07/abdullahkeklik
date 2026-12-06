@@ -1,4 +1,3 @@
-import { EditorialPreloader } from "@/components/EditorialPreloader";
 import { SmoothScrollProvider } from "@/components/SmoothScrollProvider";
 import { LanguageProvider } from "@/context/LanguageContext";
 import type { Metadata, Viewport } from "next";
@@ -167,7 +166,6 @@ export default function RootLayout({
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
         <LanguageProvider>
-          <EditorialPreloader />
           <SmoothScrollProvider>
             <a
               href="#main-content"

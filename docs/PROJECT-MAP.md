@@ -12,7 +12,6 @@
 - `src/components/`
 - `src/context/`
 - `src/data/`
-- `src/hooks/`
 - `src/locales/`
 - `src/services/`
 - `src/types/`
@@ -70,3 +69,10 @@ _Henüz Drizzle veya ORM şema tablosu tespit edilmedi._
 | `0023-footer-white-monogram-relics-cleanup` | Şartname: 0023 — Footer Beyaz AK Monogramı ve Eski Logo Kalıntılarının Temizlenmesi | **Draft** |
 | `0024-ai-slop-and-cliche-purge` | Şartname: 0024 — Yapay Zeka Klişeleri ve Belirteçlerinin Arındırılması | **Draft** |
 | `0025-senior-fullstack-refactor` | SPEC-0025: Kıdemli Full-Stack Mühendislik Dili ve Yapay Zeka Noktalarının Arındırılması | **Draft** |
+| `0026-architectural-command-palette` | Spec 0026 — Architectural Command Palette (Cmd + K & Taktil Kontrol Merkezi) | **** |
+| `0027-arsenal-tech-radar` | Spec 0027 — Arsenal & Tech Radar (Mühendislik Radarı ve Mimari Tercihler) | **** |
+| `0028-craft-lab` | Spec 0028 — Craft Lab & Micro-Physics (Deneysel Zanaat ve Arayüz Fiziği Laboratuvarı) | **** |
+| `0029-interactive-architecture-diagram` | Spec 0029 — Interactive System Architecture Blueprint (İnteraktif Sistem Mimarisi Şeması) | **** |
+| `0030-field-notes-essays` | Spec 0030 — Field Notes & Engineering Essays (Saha Notları ve Mimari Makaleler) | **** |
+| `0031-omnichannel-inquiry-form` | Spec 0031 — Çok Kanallı İletişim & Proje Talep Formu (Omnichannel Inquiry Form) | **** |
+| `0032-client-focused-simplification` | Spec 0032 — Müşteri Odaklı Sadeleştirme (Faz 1: Client-Focused Simplification) | **** |

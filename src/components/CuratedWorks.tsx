@@ -6,30 +6,20 @@ import {
   getFilteredProjects,
   getProjectCounts,
 } from "@/services/projectService";
-import type { Project } from "@/types/project";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ArrowUpRight, Code2, GitBranch, Github, Terminal } from "lucide-react";
 import Link from "next/link";
 import type React from "react";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { EASE_EDITORIAL, RevealOnScroll } from "./MotionWrapper";
-import { ProjectHoverPreview } from "./ProjectHoverPreview";
+
+const FOCUS_RING =
+  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-canvas rounded-sm";
 
 export function CuratedWorks() {
   const { t } = useI18n();
-  const [activeProject, setActiveProject] = useState<Project | null>(null);
   const [selectedFilter, setSelectedFilter] = useState<ProjectFilterCategory>("all");
-  const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 });
   const shouldReduceMotion = useReducedMotion();
-
-  useEffect(() => {
-    const handleMouseMove = (e: MouseEvent) => {
-      setMousePosition({ x: e.clientX, y: e.clientY });
-    };
-
-    window.addEventListener("mousemove", handleMouseMove);
-    return () => window.removeEventListener("mousemove", handleMouseMove);
-  }, []);
 
   const filteredProjects = getFilteredProjects(selectedFilter);
   const { all: countAll, systems: countSystems, web: countWeb } = getProjectCounts();
@@ -37,33 +27,39 @@ export function CuratedWorks() {
   return (
     <section
       id="curated-works"
+      aria-labelledby="works-heading"
       className="relative w-full py-24 px-6 md:px-12 max-w-7xl mx-auto border-t border-hairline"
     >
-      {/* Üst Editoryal Başlık ve NDC Arşiv Künyesi */}
-      <RevealOnScroll>
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-12 border-b border-hairline">
-          <div>
-            <div className="text-xs font-mono text-ink-muted uppercase tracking-widest mb-3">
-              <span>{t.curatedWorks.sectionBadge}</span>
+      {/* Üst Editoryal Başlık — #works çapası (Header nav hedefi) */}
+      <div id="works" className="scroll-mt-24">
+        <RevealOnScroll>
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-12 border-b border-hairline">
+            <div>
+              <div className="text-xs font-mono text-ink-muted uppercase tracking-widest mb-3">
+                <span>{t.curatedWorks.sectionBadge}</span>
+              </div>
+              <h2
+                id="works-heading"
+                className="text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight text-ink font-sans"
+              >
+                {t.curatedWorks.title}
+              </h2>
             </div>
-            <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight text-ink font-sans">
-              {t.curatedWorks.title}
-            </h2>
+
+            <p className="text-sm font-sans text-ink-muted max-w-md leading-relaxed">
+              {t.curatedWorks.subtitle}
+            </p>
           </div>
+        </RevealOnScroll>
+      </div>
 
-          <p className="text-sm font-sans text-ink-muted max-w-md leading-relaxed">
-            {t.curatedWorks.subtitle}
-          </p>
-        </div>
-      </RevealOnScroll>
-
-      {/* Editoryal Kategori Filtre Çubuğu (Tabs with Smooth Sliding Pill) */}
+      {/* Kategori Filtre Çubuğu */}
       <RevealOnScroll delay={0.1}>
         <div className="flex flex-wrap items-center gap-2 sm:gap-3 py-8 border-b border-hairline">
           <button
             type="button"
             onClick={() => setSelectedFilter("all")}
-            className={`relative px-4 py-2 rounded-md font-mono text-xs uppercase tracking-wider transition-colors duration-200 flex items-center gap-2 ${
+            className={`relative min-h-[32px] px-4 py-2 rounded-md font-mono text-xs uppercase tracking-wider transition-colors duration-200 flex items-center gap-2 ${FOCUS_RING} ${
               selectedFilter === "all"
                 ? "text-canvas font-semibold"
                 : "bg-surface hover:bg-surface-raised text-ink-muted hover:text-ink border border-hairline"
@@ -83,7 +79,7 @@ export function CuratedWorks() {
           <button
             type="button"
             onClick={() => setSelectedFilter("systems")}
-            className={`relative px-3 sm:px-4 py-2 rounded-md font-mono text-xs uppercase tracking-wider transition-colors duration-200 flex items-center gap-2 ${
+            className={`relative min-h-[32px] px-3 sm:px-4 py-2 rounded-md font-mono text-xs uppercase tracking-wider transition-colors duration-200 flex items-center gap-2 ${FOCUS_RING} ${
               selectedFilter === "systems"
                 ? "text-primary-contrast font-semibold"
                 : "bg-surface hover:bg-surface-raised text-ink-muted hover:text-ink border border-hairline"
@@ -106,7 +102,7 @@ export function CuratedWorks() {
           <button
             type="button"
             onClick={() => setSelectedFilter("web")}
-            className={`relative px-3 sm:px-4 py-2 rounded-md font-mono text-xs uppercase tracking-wider transition-colors duration-200 flex items-center gap-2 ${
+            className={`relative min-h-[32px] px-3 sm:px-4 py-2 rounded-md font-mono text-xs uppercase tracking-wider transition-colors duration-200 flex items-center gap-2 ${FOCUS_RING} ${
               selectedFilter === "web"
                 ? "text-canvas font-semibold"
                 : "bg-surface hover:bg-surface-raised text-ink-muted hover:text-ink border border-hairline"
@@ -126,29 +122,24 @@ export function CuratedWorks() {
         </div>
       </RevealOnScroll>
 
-      {/* Proje İndeks Tablosu / Liste (FLIP Layout Motion) */}
+      {/* Proje İndeksi — sakin, taranabilir satırlar (Faz 2 küçük önizlemeleri için zemin) */}
       <motion.div layout className="divide-y divide-hairline">
         <AnimatePresence mode="popLayout">
           {filteredProjects.map((project, index) => {
             const indexFormatted = String(index + 1).padStart(2, "0");
-            const isHovered = activeProject?.id === project.id;
             const directRepoUrl = project.githubUrl || project.gitlabUrl;
 
             return (
-              <motion.div
+              <motion.article
                 layout
                 key={project.id}
                 initial={{ opacity: 0, y: shouldReduceMotion ? 0 : 12 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, scale: shouldReduceMotion ? 1 : 0.98 }}
                 transition={{ duration: shouldReduceMotion ? 0 : 0.35, ease: EASE_EDITORIAL }}
-                onMouseEnter={() => setActiveProject(project)}
-                onMouseLeave={() => setActiveProject(null)}
-                className={`group relative py-8 md:py-10 transition-colors duration-300 flex flex-col md:flex-row md:items-center justify-between gap-4 ${
-                  isHovered ? "bg-surface/40 px-4 -mx-4 rounded-lg" : ""
-                }`}
+                className="group relative py-8 md:py-10 px-4 -mx-4 rounded-lg transition-colors duration-300 hover:bg-surface/40 flex flex-col md:flex-row md:items-center justify-between gap-4"
               >
-                {/* Sol: İndeks Numarası & Başlık & Tagline */}
+                {/* Sol: İndeks Numarası, Başlık, Tagline */}
                 <div className="flex items-baseline gap-6 md:gap-10 flex-1">
                   <span className="font-mono text-xs md:text-sm text-ink-muted group-hover:text-primary transition-colors">
                     [{indexFormatted}]
@@ -158,7 +149,7 @@ export function CuratedWorks() {
                     <div className="flex items-center gap-3">
                       <Link
                         href={`/works/${project.slug}`}
-                        className="text-xl sm:text-2xl md:text-3xl font-semibold text-ink group-hover:text-primary group-hover:translate-x-2 transition-all duration-200 inline-flex items-center gap-2"
+                        className={`text-xl sm:text-2xl md:text-3xl font-semibold text-ink group-hover:text-primary transition-colors duration-200 inline-flex items-center gap-2 ${FOCUS_RING}`}
                       >
                         <span>{project.title}</span>
                       </Link>
@@ -178,7 +169,7 @@ export function CuratedWorks() {
                   </div>
                 </div>
 
-                {/* Sağ: Metrik, Disiplin, Canlı Git Butonları */}
+                {/* Sağ: Metrik, Disiplin, Repo ve Vaka Çalışması Linkleri */}
                 <div className="flex items-center gap-3 sm:gap-4 self-end md:self-auto">
                   {project.highlightMetric && (
                     <span className="hidden lg:inline-flex items-center text-xs font-mono px-2.5 py-1 rounded bg-surface border border-hairline text-ink-muted">
@@ -190,14 +181,14 @@ export function CuratedWorks() {
                     {project.discipline || "Systems"}
                   </span>
 
-                  {/* Harici Repo Linki (Varsa) */}
                   {directRepoUrl && (
                     <a
                       href={directRepoUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      title={project.source === "gitlab" ? "GitLab Deposu" : "GitHub Deposu"}
-                      className="w-9 h-9 rounded-full border border-hairline flex items-center justify-center text-ink-muted hover:text-primary hover:border-primary transition-colors"
+                      title={t.curatedWorks.repoLabel}
+                      aria-label={t.curatedWorks.repoLabel}
+                      className={`w-9 h-9 rounded-full border border-hairline flex items-center justify-center text-ink-muted hover:text-primary hover:border-primary transition-colors ${FOCUS_RING}`}
                     >
                       {project.source === "gitlab" ? (
                         <GitBranch className="w-4 h-4" />
@@ -207,11 +198,11 @@ export function CuratedWorks() {
                     </a>
                   )}
 
-                  {/* Vaka Çalışması Detayı */}
                   <Link
                     href={`/works/${project.slug}`}
-                    title="Detaylı Vaka İncelemesi"
-                    className="w-9 h-9 rounded-full border border-hairline flex items-center justify-center text-ink-muted group-hover:text-primary-contrast group-hover:bg-primary group-hover:border-primary group-hover:rotate-45 transition-all duration-300"
+                    title={t.curatedWorks.caseStudyTitle}
+                    aria-label={t.curatedWorks.caseStudyTitle}
+                    className={`w-9 h-9 rounded-full border border-hairline flex items-center justify-center text-ink-muted hover:text-primary-contrast hover:bg-primary hover:border-primary transition-colors duration-200 ${FOCUS_RING}`}
                   >
                     <ArrowUpRight className="w-4 h-4" />
                   </Link>
@@ -231,14 +222,11 @@ export function CuratedWorks() {
                     ))}
                   </div>
                 </div>
-              </motion.div>
+              </motion.article>
             );
           })}
         </AnimatePresence>
       </motion.div>
-
-      {/* Awwwards Seviyesi: Floating Magnetic Cursor Preview Kartı (SRP Bileşeni) */}
-      <ProjectHoverPreview project={activeProject} position={mousePosition} />
     </section>
   );
 }

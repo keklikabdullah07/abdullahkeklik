@@ -36,7 +36,7 @@ export function LanguageSwitcher({ className = "", size = "sm" }: LanguageSwitch
             aria-checked={isActive}
             title={lang.full}
             onClick={() => setLocale(lang.code)}
-            className={`relative font-mono uppercase tracking-wider transition-colors duration-200 z-10 ${
+            className={`relative inline-flex items-center justify-center font-mono uppercase tracking-wider transition-colors duration-200 z-10 min-h-[44px] md:min-h-[32px] min-w-[44px] md:min-w-[32px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-canvas rounded-sm ${
               size === "sm" ? "px-2 py-1 text-[11px]" : "px-3 py-1.5 text-xs"
             } ${isActive ? "text-canvas font-semibold" : "hover:text-ink text-ink-muted"}`}
           >
