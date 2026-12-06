@@ -159,4 +159,52 @@ test.describe("Partridge — Müşteri Odaklı Ana Sayfa (Spec 0032)", () => {
     await page.setViewportSize({ width: 1024, height: 768 });
     await expect(page.locator("#mobile-nav")).toBeHidden();
   });
+
+  test("küratörlü vitrin önizleme görselleri gerçekten yüklenir ve kaynak rozetleri görünür", async ({
+    page,
+  }) => {
+    await page.goto("/");
+
+    const works = page.getByRole("region", { name: /Seçilmiş Projeler/i });
+    await expect(works).toBeVisible();
+
+    // Yalnızca erişilebilir adı olan görseller: dekoratif ikon SVG'leri (role=img, adsız) hariç tutulur.
+    const previews = works.getByRole("img", { name: /.+/ });
+    const count = await previews.count();
+    expect(count, "her vitrin satırı bir önizleme taşımalı").toBeGreaterThanOrEqual(5);
+
+    for (let i = 0; i < count; i++) {
+      const preview = previews.nth(i);
+      await preview.scrollIntoViewIfNeeded();
+      await expect(preview).toBeVisible();
+
+      const alt = await preview.getAttribute("alt");
+      expect((alt ?? "").trim().length, `önizleme #${i} alt metni`).toBeGreaterThan(0);
+
+      const box = await preview.boundingBox();
+      expect(box, `önizleme #${i} boundingBox`).not.toBeNull();
+      expect(box?.width ?? 0).toBeGreaterThan(0);
+      expect(box?.height ?? 0).toBeGreaterThan(0);
+
+      await expect
+        .poll(() => preview.evaluate((el) => (el as HTMLImageElement).naturalWidth), {
+          timeout: 15000,
+          message: `önizleme #${i} yüklenmedi`,
+        })
+        .toBeGreaterThan(0);
+    }
+
+    // Kaynak rozetleri — canlı vitrin yalnızca doğrulanmış GitHub depoları taşır;
+    // doğrulanmamış GitLab bağlantısı veya NDA iddiası vitrinde bulunmamalıdır.
+    await expect(works.getByText("GitHub").first()).toBeVisible();
+    await expect(works.getByText("GitLab")).toHaveCount(0);
+    await expect(works.getByText("Kurumsal / NDA")).toHaveCount(0);
+
+    // 16:10 oranı korunmalı (kompakt önizleme çerçevesi)
+    const firstBox = await previews.first().boundingBox();
+    expect(firstBox).not.toBeNull();
+    const ratio = (firstBox?.width ?? 0) / (firstBox?.height ?? 1);
+    expect(ratio).toBeGreaterThan(1.5);
+    expect(ratio).toBeLessThan(1.7);
+  });
 });

@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500" role="presentation" aria-hidden="true" focusable="false">
+  <rect width="800" height="500" fill="#141821" />
+  <circle cx="400" cy="226" r="128" fill="none" stroke="#B86B43" stroke-opacity="0.85" stroke-width="5" stroke-dasharray="147.2 656.64" transform="rotate(-90 400 226)" />
+  <circle cx="400" cy="226" r="92" fill="none" stroke="#FAF9F6" stroke-opacity="0.2" stroke-width="1.5" stroke-dasharray="105.8 471.96" transform="rotate(-26 400 226)" />
+  <circle cx="400" cy="226" r="56" fill="none" stroke="#FAF9F6" stroke-opacity="0.2" stroke-width="1.5" stroke-dasharray="64.4 287.28" transform="rotate(38 400 226)" />
+  <circle cx="400" cy="98" r="6" fill="#B86B43" fill-opacity="1" />
+  <circle cx="510.85" cy="162" r="4" fill="#FAF9F6" fill-opacity="0.3" />
+  <circle cx="510.85" cy="290" r="4" fill="#FAF9F6" fill-opacity="0.3" />
+  <circle cx="400" cy="354" r="4" fill="#FAF9F6" fill-opacity="0.3" />
+  <circle cx="289.15" cy="290" r="4" fill="#FAF9F6" fill-opacity="0.3" />
+  <circle cx="289.15" cy="162" r="4" fill="#FAF9F6" fill-opacity="0.3" />
+  <circle cx="400" cy="226" r="14" fill="none" stroke="#B86B43" stroke-opacity="0.8" stroke-width="1.5" />
+  <line x1="84" y1="226" x2="272" y2="226" stroke="#FAF9F6" stroke-opacity="0.1" stroke-width="1" />
+  <line x1="528" y1="226" x2="716" y2="226" stroke="#FAF9F6" stroke-opacity="0.1" stroke-width="1" />
+  <rect x="84" y="388" width="180" height="22" rx="3" fill="none" stroke="#FAF9F6" stroke-opacity="0.16" stroke-width="1" />
+  <line x1="96" y1="399" x2="168" y2="399" stroke="#B86B43" stroke-opacity="0.8" stroke-width="2" />
+  <rect x="0.75" y="0.75" width="798.5" height="498.5" fill="none" stroke="#B86B43" stroke-opacity="0.28" stroke-width="1.5" />
+  <text x="34" y="466" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" letter-spacing="2.4" fill="#FAF9F6" fill-opacity="0.62">CHUKAR-ENGINE / 02</text>
+  <text x="766" y="466" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" letter-spacing="2.4" fill="#B86B43" fill-opacity="0.85">RING BUFFER</text>
+</svg>

@@ -22,7 +22,15 @@
     "tabSystems": "SÎSTEM Û EWLEHÎ",
     "tabWeb": "WEB Û BANDOR",
     "caseStudyTitle": "Lêkolîna Berfireh a Dozê",
-    "repoLabel": "Depoya koda çavkaniyê"
+    "repoLabel": "Depoya koda çavkaniyê",
+    "sourceGithub": "GitHub",
+    "sourceGitlab": "GitLab",
+    "sourcePrivate": "Sazî / NDA",
+    "previewFallbackLabel": "Wêneya pêşdîtinê hêj nehatiye",
+    "galleryBadge": "GALERÎ",
+    "galleryHeading": "Wêneyên Ekranê & Delîla Rûpelê",
+    "liveLinkLabel": "Pêşdîtina zindî veke",
+    "stackLabel": "Teknolojiyên bingehîn"
   },
   "bio": {
     "sectionBadge": "BEŞ [03] — DERBAR & PISPORÎ",

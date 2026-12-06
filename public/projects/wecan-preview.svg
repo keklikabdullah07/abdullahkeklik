@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500" role="presentation" aria-hidden="true" focusable="false">
+  <rect width="800" height="500" fill="#FAF9F6" />
+  <rect x="96" y="78" width="248" height="128" rx="6" fill="none" stroke="#090D16" stroke-opacity="0.18" stroke-width="1.5" stroke-dasharray="6 6" />
+  <rect x="462" y="250" width="222" height="132" rx="6" fill="none" stroke="#090D16" stroke-opacity="0.18" stroke-width="1.5" stroke-dasharray="6 6" />
+  <line x1="196" y1="160" x2="322" y2="112" stroke="#090D16" stroke-opacity="0.2" stroke-width="1.5" />
+  <line x1="322" y1="112" x2="438" y2="196" stroke="#090D16" stroke-opacity="0.2" stroke-width="1.5" />
+  <line x1="438" y1="196" x2="566" y2="138" stroke="#090D16" stroke-opacity="0.2" stroke-width="1.5" />
+  <line x1="438" y1="196" x2="650" y2="252" stroke="#090D16" stroke-opacity="0.2" stroke-width="1.5" />
+  <line x1="196" y1="160" x2="304" y2="300" stroke="#090D16" stroke-opacity="0.2" stroke-width="1.5" />
+  <line x1="304" y1="300" x2="438" y2="196" stroke="#090D16" stroke-opacity="0.2" stroke-width="1.5" />
+  <line x1="304" y1="300" x2="486" y2="326" stroke="#090D16" stroke-opacity="0.2" stroke-width="1.5" />
+  <line x1="486" y1="326" x2="650" y2="252" stroke="#090D16" stroke-opacity="0.2" stroke-width="1.5" />
+  <line x1="180" y1="352" x2="304" y2="300" stroke="#090D16" stroke-opacity="0.2" stroke-width="1.5" />
+  <line x1="322" y1="112" x2="566" y2="138" stroke="#090D16" stroke-opacity="0.2" stroke-width="1.5" />
+  <line x1="486" y1="326" x2="438" y2="196" stroke="#090D16" stroke-opacity="0.2" stroke-width="1.5" />
+  <circle cx="196" cy="160" r="8" fill="#FAF9F6" stroke="#090D16" stroke-opacity="0.4" stroke-width="1.5" />
+  <circle cx="322" cy="112" r="8" fill="#FAF9F6" stroke="#090D16" stroke-opacity="0.4" stroke-width="1.5" />
+  <circle cx="438" cy="196" r="13" fill="#B86B43" stroke="#B86B43" stroke-opacity="1" stroke-width="1.5" />
+  <circle cx="566" cy="138" r="8" fill="#FAF9F6" stroke="#090D16" stroke-opacity="0.4" stroke-width="1.5" />
+  <circle cx="650" cy="252" r="8" fill="#FAF9F6" stroke="#090D16" stroke-opacity="0.4" stroke-width="1.5" />
+  <circle cx="304" cy="300" r="8" fill="#FAF9F6" stroke="#090D16" stroke-opacity="0.4" stroke-width="1.5" />
+  <circle cx="486" cy="326" r="8" fill="#FAF9F6" stroke="#090D16" stroke-opacity="0.4" stroke-width="1.5" />
+  <circle cx="180" cy="352" r="8" fill="#FAF9F6" stroke="#090D16" stroke-opacity="0.4" stroke-width="1.5" />
+  <rect x="112" y="94" width="96" height="14" rx="3" fill="#090D16" fill-opacity="0.1" />
+  <rect x="478" y="266" width="96" height="14" rx="3" fill="#090D16" fill-opacity="0.1" />
+  <rect x="0.75" y="0.75" width="798.5" height="498.5" fill="none" stroke="#B86B43" stroke-opacity="0.28" stroke-width="1.5" />
+  <text x="34" y="466" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" letter-spacing="2.4" fill="#090D16" fill-opacity="0.62">WECAN</text>
+  <text x="766" y="466" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" letter-spacing="2.4" fill="#B86B43" fill-opacity="0.85">REALTIME</text>
+</svg>

@@ -22,7 +22,15 @@
     "tabSystems": "SYSTEMS & SECURITY",
     "tabWeb": "WEB & INTERACTION",
     "caseStudyTitle": "Detailed Case Study",
-    "repoLabel": "Source code repository"
+    "repoLabel": "Source code repository",
+    "sourceGithub": "GitHub",
+    "sourceGitlab": "GitLab",
+    "sourcePrivate": "Enterprise / NDA",
+    "previewFallbackLabel": "Preview visual pending",
+    "galleryBadge": "GALLERY",
+    "galleryHeading": "Screenshots & Interface Evidence",
+    "liveLinkLabel": "Open live preview",
+    "stackLabel": "Technology stack"
   },
   "bio": {
     "sectionBadge": "SECTION [03] — ABOUT & EXPERTISE",

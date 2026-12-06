@@ -72,6 +72,27 @@ describe("AI Slop & Cliché Purge Verification", () => {
     }
   });
 
+  it("public/projects/*.svg önizleme görselleri yasaklı gradyan ve saf siyah/beyaz zemin içermez", () => {
+    const projectsDir = path.resolve(process.cwd(), "public", "projects");
+    expect(fs.existsSync(projectsDir), "public/projects dizini mevcut olmalı").toBe(true);
+
+    const svgFiles = fs
+      .readdirSync(projectsDir)
+      .filter((file) => file.endsWith(".svg"))
+      .map((file) => path.join(projectsDir, file));
+
+    expect(svgFiles.length, "en az bir önizleme SVG'si olmalı").toBeGreaterThan(0);
+
+    const bannedGradients = /<(linear|radial)Gradient/i;
+    const bannedPureColors = /#(fff|ffffff|000|000000)\b/i;
+
+    for (const filePath of svgFiles) {
+      const content = fs.readFileSync(filePath, "utf-8");
+      expect(content, `${filePath} gradyan içermemeli`).not.toMatch(bannedGradients);
+      expect(content, `${filePath} saf siyah/beyaz içermemeli`).not.toMatch(bannedPureColors);
+    }
+  });
+
   it("Çeviri dosyalarında AI savunmacı klişe metinler yer almamalıdır", () => {
     const trPath = path.join(process.cwd(), "src/locales/tr.json");
     const enPath = path.join(process.cwd(), "src/locales/en.json");

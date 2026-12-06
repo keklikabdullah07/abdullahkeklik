@@ -25,6 +25,14 @@ export interface TranslationDictionary {
     tabWeb: string;
     caseStudyTitle: string;
     repoLabel: string;
+    sourceGithub: string;
+    sourceGitlab: string;
+    sourcePrivate: string;
+    previewFallbackLabel: string;
+    galleryBadge: string;
+    galleryHeading: string;
+    liveLinkLabel: string;
+    stackLabel: string;
   };
   bio: {
     sectionBadge: string;

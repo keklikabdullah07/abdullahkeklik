@@ -124,6 +124,38 @@ describe("i18n Multilingual Integrity (TR / EN / KU)", () => {
     }
   });
 
+  it("curatedWorks küratörlü önizleme anahtarları 3 dilde tanımlı ve boş değildir", () => {
+    const requiredCuratedKeys = [
+      "sourceGithub",
+      "sourceGitlab",
+      "sourcePrivate",
+      "previewFallbackLabel",
+      "galleryBadge",
+      "galleryHeading",
+      "liveLinkLabel",
+      "stackLabel",
+    ] as const;
+
+    for (const { lang, dict } of dicts) {
+      for (const key of requiredCuratedKeys) {
+        const value = dict.curatedWorks[key];
+        expect(value, `${lang} curatedWorks.${key} eksik`).toBeDefined();
+        expect(value.length, `${lang} curatedWorks.${key} boş`).toBeGreaterThan(0);
+      }
+    }
+  });
+
+  it("kaynak rozet etiketleri üç dilde de birbirinden farklıdır", () => {
+    for (const { lang, dict } of dicts) {
+      const labels = [
+        dict.curatedWorks.sourceGithub,
+        dict.curatedWorks.sourceGitlab,
+        dict.curatedWorks.sourcePrivate,
+      ];
+      expect(new Set(labels).size, `${lang} rozet etiketleri çakışıyor`).toBe(3);
+    }
+  });
+
   it("contact başlığı ve logo alt metni 3 dilde i18n sözlüğünden gelir", () => {
     for (const { lang, dict } of dicts) {
       expect(dict.contact.headline1.length, `${lang} headline1`).toBeGreaterThan(0);
