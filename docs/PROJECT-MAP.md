@@ -33,8 +33,14 @@ _Henüz Drizzle veya ORM şema tablosu tespit edilmedi._
 
 ## 4. Kullanılan Ortam Değişkenleri (Environment Variables)
 - `APP_URL`
+- `BASE_URL`
 - `CI`
+- `DISABLE_REMOTE_REPO_FETCH`
+- `E2E_PORT`
 - `NEXT_PUBLIC_SITE_URL`
+- `NODE_ENV`
+- `PLAYWRIGHT_EXECUTABLE_PATH`
+- `VITEST`
 
 ---
 
@@ -76,3 +82,4 @@ _Henüz Drizzle veya ORM şema tablosu tespit edilmedi._
 | `0030-field-notes-essays` | Spec 0030 — Field Notes & Engineering Essays (Saha Notları ve Mimari Makaleler) | **** |
 | `0031-omnichannel-inquiry-form` | Spec 0031 — Çok Kanallı İletişim & Proje Talep Formu (Omnichannel Inquiry Form) | **** |
 | `0032-client-focused-simplification` | Spec 0032 — Müşteri Odaklı Sadeleştirme (Faz 1: Client-Focused Simplification) | **** |
+| `0033-curated-project-previews` | Spec 0033 — Küratörlü Proje Önizlemeleri & Örnek Varlıklar (Faz 2: Curated Project Previews & Sample Assets) | **** |

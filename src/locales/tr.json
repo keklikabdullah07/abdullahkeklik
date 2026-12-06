@@ -22,7 +22,15 @@
     "tabSystems": "SİSTEM & GÜVENLİK",
     "tabWeb": "WEB & ARAYÜZ",
     "caseStudyTitle": "Detaylı Vaka İncelemesi",
-    "repoLabel": "Kaynak kodu deposu"
+    "repoLabel": "Kaynak kodu deposu",
+    "sourceGithub": "GitHub",
+    "sourceGitlab": "GitLab",
+    "sourcePrivate": "Kurumsal / NDA",
+    "previewFallbackLabel": "Önizleme görseli hazırlanıyor",
+    "galleryBadge": "GALERİ",
+    "galleryHeading": "Ekran Görüntüleri & Arayüz Kanıtı",
+    "liveLinkLabel": "Canlı önizlemeyi aç",
+    "stackLabel": "Teknoloji yığını"
   },
   "bio": {
     "sectionBadge": "SECTION [03] — ABOUT & EXPERTISE",

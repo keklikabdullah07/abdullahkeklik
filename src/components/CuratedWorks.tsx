@@ -1,20 +1,24 @@
 "use client";
 
+import { ProjectPreview } from "@/components/ProjectPreview";
+import { ProjectSourceBadge } from "@/components/ProjectSourceBadge";
 import { useI18n } from "@/context/LanguageContext";
 import {
   type ProjectFilterCategory,
   getFilteredProjects,
   getProjectCounts,
+  getPublicRepoUrl,
 } from "@/services/projectService";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { ArrowUpRight, Code2, GitBranch, Github, Terminal } from "lucide-react";
+import { ArrowUpRight, Code2, ExternalLink, GitBranch, Github, Terminal } from "lucide-react";
 import Link from "next/link";
-import type React from "react";
 import { useState } from "react";
 import { EASE_EDITORIAL, RevealOnScroll } from "./MotionWrapper";
 
 const FOCUS_RING =
   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-canvas rounded-sm";
+
+const MAX_VISIBLE_TAGS = 5;
 
 export function CuratedWorks() {
   const { t } = useI18n();
@@ -122,12 +126,13 @@ export function CuratedWorks() {
         </div>
       </RevealOnScroll>
 
-      {/* Proje İndeksi — sakin, taranabilir satırlar (Faz 2 küçük önizlemeleri için zemin) */}
+      {/* Proje İndeksi — grounded satırlar + kompakt 16:10 önizleme */}
       <motion.div layout className="divide-y divide-hairline">
         <AnimatePresence mode="popLayout">
           {filteredProjects.map((project, index) => {
             const indexFormatted = String(index + 1).padStart(2, "0");
-            const directRepoUrl = project.githubUrl || project.gitlabUrl;
+            const publicRepoUrl = getPublicRepoUrl(project);
+            const visibleTags = project.tags.slice(0, MAX_VISIBLE_TAGS);
 
             return (
               <motion.article
@@ -137,42 +142,65 @@ export function CuratedWorks() {
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, scale: shouldReduceMotion ? 1 : 0.98 }}
                 transition={{ duration: shouldReduceMotion ? 0 : 0.35, ease: EASE_EDITORIAL }}
-                className="group relative py-8 md:py-10 px-4 -mx-4 rounded-lg transition-colors duration-300 hover:bg-surface/40 flex flex-col md:flex-row md:items-center justify-between gap-4"
+                className="group relative py-8 md:py-10 px-4 -mx-4 rounded-lg transition-colors duration-300 hover:bg-surface/40 flex flex-col md:flex-row md:items-center gap-4 md:gap-6"
               >
-                {/* Sol: İndeks Numarası, Başlık, Tagline */}
-                <div className="flex items-baseline gap-6 md:gap-10 flex-1">
-                  <span className="font-mono text-xs md:text-sm text-ink-muted group-hover:text-primary transition-colors">
-                    [{indexFormatted}]
-                  </span>
+                {/* Kompakt 16:10 önizleme — masaüstünde solda, mobilde başlık altında tam genişlik */}
+                <div className="order-2 w-full shrink-0 md:order-1 md:w-44 lg:w-52">
+                  <ProjectPreview project={project} />
+                </div>
 
-                  <div className="flex-1">
-                    <div className="flex items-center gap-3">
-                      <Link
-                        href={`/works/${project.slug}`}
-                        className={`text-xl sm:text-2xl md:text-3xl font-semibold text-ink group-hover:text-primary transition-colors duration-200 inline-flex items-center gap-2 ${FOCUS_RING}`}
+                {/* Başlık, kaynak rozeti, künye ve teknoloji yığını */}
+                <div className="order-1 flex-1 min-w-0 md:order-2">
+                  <div className="flex items-baseline gap-4 md:gap-6">
+                    <span className="font-mono text-xs md:text-sm text-ink-muted group-hover:text-primary transition-colors">
+                      [{indexFormatted}]
+                    </span>
+
+                    <div className="flex-1 min-w-0">
+                      <div className="flex flex-wrap items-center gap-2 sm:gap-3">
+                        <Link
+                          href={`/works/${project.slug}`}
+                          className={`text-xl sm:text-2xl md:text-3xl font-semibold text-ink group-hover:text-primary transition-colors duration-200 inline-flex items-center gap-2 ${FOCUS_RING}`}
+                        >
+                          <span>{project.title}</span>
+                        </Link>
+
+                        {project.language && (
+                          <span className="font-mono text-[11px] px-2 py-0.5 rounded border border-hairline bg-surface text-ink-muted">
+                            {project.language}
+                          </span>
+                        )}
+
+                        <ProjectSourceBadge source={project.source} />
+                      </div>
+
+                      <div className="text-xs font-mono text-ink-muted mt-1.5 flex flex-wrap items-center gap-2 sm:gap-3">
+                        <span className="text-ink font-medium">{project.client}</span>
+                        <span className="inline-block w-1 h-1 rounded-full bg-hairline" />
+                        <span className="text-ink-body font-sans">{project.tagline}</span>
+                      </div>
+
+                      <ul
+                        aria-label={t.curatedWorks.stackLabel}
+                        className="flex flex-wrap gap-1.5 mt-3"
                       >
-                        <span>{project.title}</span>
-                      </Link>
-
-                      {project.language && (
-                        <span className="font-mono text-[11px] px-2 py-0.5 rounded border border-hairline bg-surface text-ink-muted">
-                          {project.language}
-                        </span>
-                      )}
-                    </div>
-
-                    <div className="text-xs font-mono text-ink-muted mt-1.5 flex flex-wrap items-center gap-2 sm:gap-3">
-                      <span className="text-ink font-medium">{project.client}</span>
-                      <span className="inline-block w-1 h-1 rounded-full bg-hairline" />
-                      <span className="text-ink-body font-sans">{project.tagline}</span>
+                        {visibleTags.map((tag) => (
+                          <li
+                            key={tag}
+                            className="text-[10px] font-mono px-2 py-0.5 rounded bg-surface border border-hairline text-ink-muted"
+                          >
+                            {tag}
+                          </li>
+                        ))}
+                      </ul>
                     </div>
                   </div>
                 </div>
 
-                {/* Sağ: Metrik, Disiplin, Repo ve Vaka Çalışması Linkleri */}
-                <div className="flex items-center gap-3 sm:gap-4 self-end md:self-auto">
+                {/* Sağ: Metrik, Disiplin, Repo / Canlı bağlantı ve Vaka Çalışması */}
+                <div className="order-3 flex items-center gap-3 sm:gap-4 self-end md:self-auto shrink-0">
                   {project.highlightMetric && (
-                    <span className="hidden lg:inline-flex items-center text-xs font-mono px-2.5 py-1 rounded bg-surface border border-hairline text-ink-muted">
+                    <span className="hidden xl:inline-flex items-center text-xs font-mono px-2.5 py-1 rounded bg-surface border border-hairline text-ink-muted">
                       {project.highlightMetric}
                     </span>
                   )}
@@ -181,9 +209,9 @@ export function CuratedWorks() {
                     {project.discipline || "Systems"}
                   </span>
 
-                  {directRepoUrl && (
+                  {publicRepoUrl && (
                     <a
-                      href={directRepoUrl}
+                      href={publicRepoUrl}
                       target="_blank"
                       rel="noopener noreferrer"
                       title={t.curatedWorks.repoLabel}
@@ -198,6 +226,19 @@ export function CuratedWorks() {
                     </a>
                   )}
 
+                  {project.liveUrl && (
+                    <a
+                      href={project.liveUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      title={t.curatedWorks.liveLinkLabel}
+                      aria-label={t.curatedWorks.liveLinkLabel}
+                      className={`w-9 h-9 rounded-full border border-hairline flex items-center justify-center text-ink-muted hover:text-primary hover:border-primary transition-colors ${FOCUS_RING}`}
+                    >
+                      <ExternalLink className="w-4 h-4" />
+                    </a>
+                  )}
+
                   <Link
                     href={`/works/${project.slug}`}
                     title={t.curatedWorks.caseStudyTitle}
@@ -206,21 +247,6 @@ export function CuratedWorks() {
                   >
                     <ArrowUpRight className="w-4 h-4" />
                   </Link>
-                </div>
-
-                {/* Mobil Uyumlu Açılır Detay Paneli */}
-                <div className="md:hidden pt-2">
-                  <p className="text-xs text-ink-body leading-relaxed">{project.description}</p>
-                  <div className="flex flex-wrap gap-1.5 mt-3">
-                    {project.tags.map((tag) => (
-                      <span
-                        key={tag}
-                        className="text-[10px] font-mono px-2 py-0.5 rounded bg-surface border border-hairline text-ink-muted"
-                      >
-                        {tag}
-                      </span>
-                    ))}
-                  </div>
                 </div>
               </motion.article>
             );

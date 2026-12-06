@@ -1,5 +1,21 @@
-import { getAllProjects, getNextProject, getProjectBySlug } from "@/services/projectService";
-import { ArrowLeft, ArrowUpRight, CheckCircle2, ExternalLink, Github } from "lucide-react";
+import { ProjectGallery } from "@/components/ProjectGallery";
+import { ProjectPreview } from "@/components/ProjectPreview";
+import { ProjectSourceBadge } from "@/components/ProjectSourceBadge";
+import {
+  getAllProjects,
+  getNextProject,
+  getProjectBySlug,
+  getProjectGallery,
+  getPublicRepoUrl,
+} from "@/services/projectService";
+import {
+  ArrowLeft,
+  ArrowUpRight,
+  CheckCircle2,
+  ExternalLink,
+  GitBranch,
+  Github,
+} from "lucide-react";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -76,6 +92,9 @@ export default async function ProjectDetailPage({ params }: PageProps) {
   const projectNumber = String(currentIndex + 1).padStart(2, "0");
   const totalProjects = String(total).padStart(2, "0");
   const nextProjectNumber = String(nextIndex).padStart(2, "0");
+  const galleryItems = getProjectGallery(project);
+  const publicRepoUrl = getPublicRepoUrl(project);
+  const liveUrl = project.liveUrl ?? project.demoUrl;
 
   return (
     <main className="min-h-screen bg-canvas text-ink selection:bg-primary selection:text-primary-contrast transition-colors">
@@ -116,8 +135,9 @@ export default async function ProjectDetailPage({ params }: PageProps) {
 
       {/* Proje Başlık ve Hero Alanı */}
       <section className="max-w-7xl mx-auto px-6 md:px-12 pt-16 md:pt-24 pb-12 border-b border-hairline">
-        <div className="flex items-center gap-3 text-xs font-mono text-ink-muted uppercase tracking-widest mb-4">
+        <div className="flex flex-wrap items-center gap-3 text-xs font-mono text-ink-muted uppercase tracking-widest mb-4">
           <span>VAKA ANALİZİ · ARCHIVE [{projectNumber}]</span>
+          <ProjectSourceBadge source={project.source} />
         </div>
 
         <h1 className="text-4xl sm:text-6xl md:text-7xl font-bold tracking-tight text-ink font-sans leading-[1.05]">
@@ -127,6 +147,11 @@ export default async function ProjectDetailPage({ params }: PageProps) {
         <p className="text-lg sm:text-2xl font-light text-ink-body font-sans mt-6 max-w-3xl leading-relaxed">
           {project.tagline}
         </p>
+
+        {/* Hero önizleme çerçevesi (16:10) — görsel kanıt, vaka analizinden önce */}
+        <div className="mt-10 max-w-4xl">
+          <ProjectPreview project={project} variant="hero" priority />
+        </div>
       </section>
 
       {/* 2 Kolonlu Asimetrik Editoryal Vaka Düzeni */}
@@ -192,9 +217,9 @@ export default async function ProjectDetailPage({ params }: PageProps) {
 
             {/* Dış Bağlantı Butonları */}
             <div className="pt-4 space-y-3">
-              {project.demoUrl && (
+              {liveUrl && (
                 <a
-                  href={project.demoUrl}
+                  href={liveUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="w-full inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-md bg-primary hover:bg-primary-hover active:bg-primary-active text-primary-contrast font-mono text-xs uppercase tracking-wider transition-all duration-200"
@@ -204,14 +229,18 @@ export default async function ProjectDetailPage({ params }: PageProps) {
                 </a>
               )}
 
-              {(project.githubUrl || project.gitlabUrl) && (
+              {publicRepoUrl && (
                 <a
-                  href={project.githubUrl || project.gitlabUrl}
+                  href={publicRepoUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="w-full inline-flex items-center justify-center gap-2 px-6 py-3 rounded-md bg-canvas hover:bg-surface-raised border border-hairline text-ink font-mono text-xs uppercase tracking-wider transition-all duration-200"
                 >
-                  <Github className="w-4 h-4 text-ink-muted" />
+                  {project.source === "gitlab" ? (
+                    <GitBranch className="w-4 h-4 text-ink-muted" />
+                  ) : (
+                    <Github className="w-4 h-4 text-ink-muted" />
+                  )}
                   <span>KAYNAK KODLARI İNCELE</span>
                 </a>
               )}
@@ -230,6 +259,9 @@ export default async function ProjectDetailPage({ params }: PageProps) {
               {project.description}
             </p>
           </section>
+
+          {/* Galeri — yalnızca tanımlıysa render edilir */}
+          <ProjectGallery items={galleryItems} />
 
           {/* 02: Mimari Meydan Okuma */}
           {project.challenge && (

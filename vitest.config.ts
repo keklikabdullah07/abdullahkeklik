@@ -12,6 +12,11 @@ export default defineConfig({
       },
     },
   },
+  // tsconfig "jsx": "preserve" altında esbuild varsayılan olarak klasik (React.createElement)
+  // dönüşümüne düşer; sunucu-taraflı bileşen testleri için otomatik runtime gerekir.
+  esbuild: {
+    jsx: "automatic",
+  },
   resolve: {
     alias: {
       "@": path.resolve(__dirname, "./src"),

@@ -1,7 +1,10 @@
 import { initialProjects } from "@/data/projects";
-import type { Project } from "@/types/project";
+import type { Project, ProjectGalleryItem, ProjectSource } from "@/types/project";
 
 export type ProjectFilterCategory = "all" | "systems" | "web";
+
+/** Kaynak rozeti için i18n anahtarı. */
+export type ProjectSourceLabelKey = "sourceGithub" | "sourceGitlab" | "sourcePrivate";
 
 /**
  * Systems projesi sınıflandırıcı stratejisi (OCP).
@@ -69,4 +72,36 @@ export function getProjectCounts() {
   const web = all - systems;
 
   return { all, systems, web };
+}
+
+/**
+ * Önizleme görseli yolu; tanımlı değilse `null` (bileşen tipografik geri dönüş çizer).
+ */
+export function getProjectPreview(project: Project): string | null {
+  return project.previewImage ?? null;
+}
+
+/**
+ * Kaynak rozeti için i18n anahtarını döndürür.
+ */
+export function getProjectSourceBadge(project: Project): ProjectSourceLabelKey {
+  const source: ProjectSource = project.source;
+  if (source === "gitlab") return "sourceGitlab";
+  if (source === "private") return "sourcePrivate";
+  return "sourceGithub";
+}
+
+/**
+ * Galeri görselleri; tanımlı değilse boş dizi (galeri bloğu hiç render edilmez).
+ */
+export function getProjectGallery(project: Project): ProjectGalleryItem[] {
+  return project.gallery ?? [];
+}
+
+/**
+ * Herkese açık depo bağlantısı; `private` kayıtlarda daima `null`.
+ */
+export function getPublicRepoUrl(project: Project): string | null {
+  if (project.source === "private") return null;
+  return project.githubUrl ?? project.gitlabUrl ?? null;
 }

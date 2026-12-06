@@ -1,6 +1,14 @@
+import fs from "node:fs";
+import path from "node:path";
 import { generateStaticParams } from "@/app/works/[slug]/page";
+import { resolvePreviewAlt } from "@/components/ProjectPreview";
 import { initialProjects } from "@/data/projects";
 import { describe, expect, it } from "vitest";
+
+const PUBLIC_DIR = path.resolve(process.cwd(), "public");
+
+const publicPathExists = (publicSrc: string): boolean =>
+  fs.existsSync(path.join(PUBLIC_DIR, publicSrc.replace(/^\//, "")));
 
 describe("Projects Detail & Case Study", () => {
   it("generateStaticParams tüm projelerin slug'larını statik olarak üretir", async () => {
@@ -31,6 +39,29 @@ describe("Projects Detail & Case Study", () => {
 
     for (const slug of slugs) {
       expect(slug).toMatch(/^[a-z0-9-]+$/);
+    }
+  });
+
+  it("her projenin önizleme alt metni (previewAlt) üç dilde boş değildir", () => {
+    for (const project of initialProjects) {
+      for (const locale of ["tr", "en", "ku"] as const) {
+        const alt = resolvePreviewAlt(project, locale);
+        expect(alt, `${project.slug} previewAlt (${locale})`).toBeTruthy();
+        expect(alt.trim().length, `${project.slug} previewAlt (${locale}) boş`).toBeGreaterThan(0);
+      }
+    }
+  });
+
+  it("galeri görsellerinin tamamı public/ altında mevcuttur ve anlamlı alt metin taşır", () => {
+    const withGallery = initialProjects.filter((p) => (p.gallery?.length ?? 0) > 0);
+    expect(withGallery.length, "en az bir galeri örneği olmalı").toBeGreaterThan(0);
+
+    for (const project of withGallery) {
+      for (const item of project.gallery ?? []) {
+        expect(item.src, `${project.slug} galeri yolu`).toMatch(/^\/projects\//);
+        expect(publicPathExists(item.src), `${item.src} diskte yok`).toBe(true);
+        expect(item.alt.trim().length, `${item.src} alt metni boş`).toBeGreaterThan(0);
+      }
     }
   });
 });

@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500" role="presentation" aria-hidden="true" focusable="false">
+  <rect width="800" height="500" fill="#FAF9F6" />
+  <line x1="96" y1="90" x2="96" y2="392" stroke="#090D16" stroke-opacity="0.28" stroke-width="1.5" />
+  <line x1="96" y1="392" x2="704" y2="392" stroke="#090D16" stroke-opacity="0.28" stroke-width="1.5" />
+  <line x1="96" y1="96" x2="704" y2="96" stroke="#090D16" stroke-opacity="0.1" stroke-width="1" />
+  <line x1="96" y1="158" x2="704" y2="158" stroke="#090D16" stroke-opacity="0.1" stroke-width="1" />
+  <line x1="96" y1="220" x2="704" y2="220" stroke="#090D16" stroke-opacity="0.1" stroke-width="1" />
+  <line x1="96" y1="282" x2="704" y2="282" stroke="#090D16" stroke-opacity="0.1" stroke-width="1" />
+  <line x1="96" y1="344" x2="704" y2="344" stroke="#090D16" stroke-opacity="0.1" stroke-width="1" />
+  <polyline points="96,304.98 112,302.02 128,298.85 144,295.51 160,292.02 176,288.41 192,284.71 208,280.96 224,277.19 240,273.44 256,269.74 272,266.14 288,262.68 304,259.39 320,256.31 336,253.48 352,250.93 368,248.71 384,246.84 400,245.37 416,244.3 432,243.69 448,243.54 464,243.87 480,244.71 496,246.07 512,247.96 528,250.38 544,253.33 560,256.82 576,260.82 592,265.34 608,270.35 624,275.83 640,281.76 656,288.11 672,294.85 688,301.93 704,309.32" fill="none" stroke="#090D16" stroke-opacity="0.16" stroke-width="1.5" />
+  <polyline points="96,251.62 112,247.85 128,243.83 144,239.58 160,235.15 176,230.56 192,225.86 208,221.09 224,216.3 240,211.53 256,206.84 272,202.26 288,197.86 304,193.68 320,189.76 336,186.17 352,182.93 368,180.11 384,177.74 400,175.86 416,174.51 432,173.73 448,173.53 464,173.96 480,175.03 496,176.76 512,179.16 528,182.23 544,185.98 560,190.41 576,195.5 592,201.24 608,207.61 624,214.58 640,222.12 656,230.19 672,238.74 688,247.75 704,257.14" fill="none" stroke="#B86B43" stroke-opacity="0.9" stroke-width="2.5" />
+  <polyline points="96,198.26 112,193.69 128,188.81 144,183.66 160,178.28 176,172.71 192,167.01 208,161.23 224,155.41 240,149.63 256,143.93 272,138.39 288,133.04 304,127.97 320,123.22 336,118.86 352,114.94 368,111.51 384,108.63 400,106.35 416,104.72 432,103.77 448,103.53 464,104.05 480,105.35 496,107.45 512,110.36 528,114.09 544,118.64 560,124.01 576,130.18 592,137.14 608,144.87 624,153.32 640,162.47 656,172.26 672,182.64 688,193.56 704,204.95" fill="none" stroke="#090D16" stroke-opacity="0.16" stroke-width="1.5" />
+  <circle cx="217.6" cy="218.22" r="5" fill="#FAF9F6" stroke="#B86B43" stroke-width="2" />
+  <circle cx="351.36" cy="183.06" r="5" fill="#FAF9F6" stroke="#B86B43" stroke-width="2" />
+  <circle cx="479.04" cy="174.95" r="5" fill="#FAF9F6" stroke="#B86B43" stroke-width="2" />
+  <circle cx="612.8" cy="209.64" r="5" fill="#FAF9F6" stroke="#B86B43" stroke-width="2" />
+  <rect x="560" y="104" width="128" height="44" rx="4" fill="none" stroke="#090D16" stroke-opacity="0.2" stroke-width="1" />
+  <line x1="574" y1="120" x2="642" y2="120" stroke="#B86B43" stroke-opacity="0.8" stroke-width="2" />
+  <line x1="574" y1="134" x2="618" y2="134" stroke="#090D16" stroke-opacity="0.2" stroke-width="1.5" />
+  <rect x="0.75" y="0.75" width="798.5" height="498.5" fill="none" stroke="#B86B43" stroke-opacity="0.28" stroke-width="1.5" />
+  <text x="34" y="466" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" letter-spacing="2.4" fill="#090D16" fill-opacity="0.62">KIDSCARE</text>
+  <text x="766" y="466" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" letter-spacing="2.4" fill="#B86B43" fill-opacity="0.85">DATA-VIZ</text>
+</svg>
