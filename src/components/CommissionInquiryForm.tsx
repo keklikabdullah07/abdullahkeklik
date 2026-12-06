@@ -5,13 +5,20 @@ import { ArrowUpRight, Mail, MessageSquare, Send } from "lucide-react";
 import type React from "react";
 import { useState } from "react";
 
+const FOCUS_RING =
+  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-canvas-alt rounded-sm";
+
+const ERROR_ID = "inquiry-form-error";
+
 export function CommissionInquiryForm() {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
 
   const [name, setName] = useState("");
   const [contact, setContact] = useState("");
   const [message, setMessage] = useState("");
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+
+  const hasError = errorMessage !== null;
 
   const validate = (): boolean => {
     if (!name.trim() || !contact.trim()) {
@@ -26,7 +33,8 @@ export function CommissionInquiryForm() {
     e.preventDefault();
     if (!validate()) return;
 
-    const textPayload = `*PARTRIDGE // İLETİŞİM TALEBİ*\n\n*Kimden:* ${name.trim()}\n*İletişim:* ${contact.trim()}\n\n*Mesaj:*\n${message.trim() || "Görüşmek istiyorum."}\n\n_https://abdullahkeklik.dev üzerinden gönderildi._`;
+    const siteUrl = "https://abdullahkeklik.dev";
+    const textPayload = `*PARTRIDGE // ${t.contactForm.templateRequestTitle}*\n\n*${t.contactForm.templateFromLabel}:* ${name.trim()}\n*${t.contactForm.templateContactLabel}:* ${contact.trim()}\n\n*${t.contactForm.templateMessageLabel}:*\n${message.trim() || t.contactForm.templateDefaultMessage}\n\n_${siteUrl} ${t.contactForm.templateSentVia}_`;
 
     window.open(
       `https://wa.me/905531675669?text=${encodeURIComponent(textPayload)}`,
@@ -39,8 +47,8 @@ export function CommissionInquiryForm() {
     e.preventDefault();
     if (!validate()) return;
 
-    const subject = encodeURIComponent(`İletişim Talebi: ${name.trim()}`);
-    const bodyPayload = `PARTRIDGE İLETİŞİM FORMU\n========================\n\nAd / Kurum: ${name.trim()}\nİletişim: ${contact.trim()}\n\nMesaj:\n${message.trim() || "Görüşmek istiyorum."}\n\n---\nGönderim Tarihi: ${new Date().toLocaleDateString()}\n`;
+    const subject = encodeURIComponent(`${t.contactForm.emailSubjectPrefix}: ${name.trim()}`);
+    const bodyPayload = `${t.contactForm.emailBodyTitle}\n========================\n\n${t.contactForm.templateNameLabel}: ${name.trim()}\n${t.contactForm.templateContactLabel}: ${contact.trim()}\n\n${t.contactForm.templateMessageLabel}:\n${message.trim() || t.contactForm.templateDefaultMessage}\n\n---\n${t.contactForm.emailSentDateLabel}: ${new Date().toLocaleDateString(locale)}\n`;
 
     window.location.href = `mailto:keklikabdullah07@gmail.com?subject=${subject}&body=${encodeURIComponent(bodyPayload)}`;
   };
@@ -77,12 +85,14 @@ export function CommissionInquiryForm() {
               id="inquiry-name"
               type="text"
               value={name}
+              aria-invalid={hasError}
+              aria-describedby={hasError ? ERROR_ID : undefined}
               onChange={(e) => {
                 setName(e.target.value);
                 if (errorMessage) setErrorMessage(null);
               }}
               placeholder={t.contactForm.namePlaceholder}
-              className="w-full bg-white/5 border border-white/15 focus:border-primary focus:bg-white/[0.08] outline-none text-canvas rounded-md px-4 py-3 text-sm font-sans placeholder:text-canvas/30 transition-all duration-200"
+              className={`w-full bg-white/5 border border-white/15 focus:border-primary focus:bg-white/[0.08] text-canvas rounded-md px-4 py-3 text-sm font-sans placeholder:text-canvas/30 transition-all duration-200 ${FOCUS_RING}`}
             />
           </div>
 
@@ -97,12 +107,14 @@ export function CommissionInquiryForm() {
               id="inquiry-contact"
               type="text"
               value={contact}
+              aria-invalid={hasError}
+              aria-describedby={hasError ? ERROR_ID : undefined}
               onChange={(e) => {
                 setContact(e.target.value);
                 if (errorMessage) setErrorMessage(null);
               }}
               placeholder={t.contactForm.contactPlaceholder}
-              className="w-full bg-white/5 border border-white/15 focus:border-primary focus:bg-white/[0.08] outline-none text-canvas rounded-md px-4 py-3 text-sm font-sans placeholder:text-canvas/30 transition-all duration-200"
+              className={`w-full bg-white/5 border border-white/15 focus:border-primary focus:bg-white/[0.08] text-canvas rounded-md px-4 py-3 text-sm font-sans placeholder:text-canvas/30 transition-all duration-200 ${FOCUS_RING}`}
             />
           </div>
         </div>
@@ -121,13 +133,18 @@ export function CommissionInquiryForm() {
             value={message}
             onChange={(e) => setMessage(e.target.value)}
             placeholder={t.contactForm.messagePlaceholder}
-            className="w-full bg-white/5 border border-white/15 focus:border-primary focus:bg-white/[0.08] outline-none text-canvas rounded-md p-4 text-sm font-sans placeholder:text-canvas/30 transition-all duration-200 resize-y"
+            className={`w-full bg-white/5 border border-white/15 focus:border-primary focus:bg-white/[0.08] text-canvas rounded-md p-4 text-sm font-sans placeholder:text-canvas/30 transition-all duration-200 resize-y ${FOCUS_RING}`}
           />
         </div>
 
         {/* Hata Bildirimi */}
         {errorMessage && (
-          <div className="p-3 rounded bg-red-950/60 border border-red-500/40 text-red-200 text-xs font-mono">
+          <div
+            id={ERROR_ID}
+            role="alert"
+            aria-live="polite"
+            className="p-3 rounded bg-red-950/60 border border-red-500/40 text-red-200 text-xs font-mono"
+          >
             {errorMessage}
           </div>
         )}
@@ -137,7 +154,7 @@ export function CommissionInquiryForm() {
           <button
             type="button"
             onClick={handleWhatsAppSubmit}
-            className="flex-1 sm:flex-none inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-md bg-emerald-600 hover:bg-emerald-500 active:bg-emerald-700 text-white font-mono text-xs uppercase tracking-wider font-semibold transition-all duration-200 shadow-md hover:shadow-emerald-950 active:translate-y-[1px]"
+            className={`flex-1 sm:flex-none inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-md bg-emerald-700 hover:bg-emerald-800 active:bg-emerald-900 text-white font-mono text-xs uppercase tracking-wider font-semibold transition-all duration-200 shadow-md hover:shadow-emerald-950 active:translate-y-[1px] ${FOCUS_RING}`}
           >
             <MessageSquare className="w-4 h-4" />
             <span>{t.contactForm.submitWhatsApp}</span>
@@ -147,7 +164,7 @@ export function CommissionInquiryForm() {
           <button
             type="button"
             onClick={handleEmailSubmit}
-            className="flex-1 sm:flex-none inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-md bg-white/10 hover:bg-white/15 active:bg-white/20 border border-white/20 text-canvas font-mono text-xs uppercase tracking-wider font-semibold transition-all duration-200 active:translate-y-[1px]"
+            className={`flex-1 sm:flex-none inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-md bg-white/10 hover:bg-white/15 active:bg-white/20 border border-white/20 text-canvas font-mono text-xs uppercase tracking-wider font-semibold transition-all duration-200 active:translate-y-[1px] ${FOCUS_RING}`}
           >
             <Mail className="w-4 h-4 text-primary" />
             <span>{t.contactForm.submitEmail}</span>

@@ -4,7 +4,7 @@ import { useI18n } from "@/context/LanguageContext";
 import { Menu, X } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { LanguageSwitcher } from "./LanguageSwitcher";
 
 const FOCUS_RING =
@@ -13,16 +13,30 @@ const FOCUS_RING =
 export function Header() {
   const { t } = useI18n();
   const [menuOpen, setMenuOpen] = useState<boolean>(false);
+  const toggleRef = useRef<HTMLButtonElement>(null);
 
-  // Mobil menü açıkken ESC ile kapatma (klavye erişilebilirliği)
+  // Mobil menü açıkken ESC ile kapatma (klavye erişilebilirliği) + odağı düğmeye geri ver
   useEffect(() => {
     if (!menuOpen) return;
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setMenuOpen(false);
+      if (e.key === "Escape") {
+        setMenuOpen(false);
+        toggleRef.current?.focus();
+      }
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [menuOpen]);
+
+  // Görünüm alanı md (768px) üstüne genişlerse mobil menüyü otomatik kapat
+  useEffect(() => {
+    const mql = window.matchMedia("(min-width: 768px)");
+    const handleChange = (e: MediaQueryListEvent) => {
+      if (e.matches) setMenuOpen(false);
+    };
+    mql.addEventListener("change", handleChange);
+    return () => mql.removeEventListener("change", handleChange);
+  }, []);
 
   const navItems = [
     { href: "#works", label: t.header.works },
@@ -42,7 +56,7 @@ export function Header() {
             <div className="relative h-9 w-[55px] sm:h-11 sm:w-[67px] shrink-0 flex items-center justify-center">
               <Image
                 src="/logo-monogram-ar.png"
-                alt="Abdullah Keklik Parlak Siyah ve Bakır AR Monogramı"
+                alt=""
                 width={67}
                 height={44}
                 className="object-contain w-full h-full"
@@ -79,6 +93,7 @@ export function Header() {
           </div>
 
           <button
+            ref={toggleRef}
             type="button"
             onClick={() => setMenuOpen((prev) => !prev)}
             aria-expanded={menuOpen}
@@ -91,29 +106,31 @@ export function Header() {
         </div>
       </div>
 
-      {/* Mobil: Hafif Menü (3 Link + Dil Seçici) */}
-      {menuOpen && (
-        <nav
-          id="mobile-nav"
-          aria-label={t.header.navLabel}
-          className="md:hidden border-t border-hairline bg-canvas px-6 py-4 flex flex-col gap-1"
-        >
-          {navItems.map((item) => (
-            <a
-              key={item.href}
-              href={item.href}
-              onClick={() => setMenuOpen(false)}
-              className={`inline-flex items-center min-h-[44px] px-3 rounded-md font-mono text-xs uppercase tracking-wider text-ink hover:bg-surface transition-colors ${FOCUS_RING}`}
-            >
-              {item.label}
-            </a>
-          ))}
+      {/* Mobil: Hafif Menü (3 Link + Dil Seçici) — aria-controls hedefi daima DOM'da kalır */}
+      <nav
+        id="mobile-nav"
+        aria-label={t.header.navLabel}
+        className={
+          menuOpen
+            ? "md:hidden border-t border-hairline bg-canvas px-6 py-4 flex flex-col gap-1"
+            : "hidden"
+        }
+      >
+        {navItems.map((item) => (
+          <a
+            key={item.href}
+            href={item.href}
+            onClick={() => setMenuOpen(false)}
+            className={`inline-flex items-center min-h-[44px] px-3 rounded-md font-mono text-xs uppercase tracking-wider text-ink hover:bg-surface transition-colors ${FOCUS_RING}`}
+          >
+            {item.label}
+          </a>
+        ))}
 
-          <div className="pt-3">
-            <LanguageSwitcher size="md" />
-          </div>
-        </nav>
-      )}
+        <div className="pt-3">
+          <LanguageSwitcher size="md" />
+        </div>
+      </nav>
     </header>
   );
 }

@@ -124,6 +124,36 @@ describe("i18n Multilingual Integrity (TR / EN / KU)", () => {
     }
   });
 
+  it("contact başlığı ve logo alt metni 3 dilde i18n sözlüğünden gelir", () => {
+    for (const { lang, dict } of dicts) {
+      expect(dict.contact.headline1.length, `${lang} headline1`).toBeGreaterThan(0);
+      expect(dict.contact.headline2.length, `${lang} headline2`).toBeGreaterThan(0);
+      expect(dict.contact.logoAlt.length, `${lang} logoAlt`).toBeGreaterThan(0);
+    }
+  });
+
+  it("contactForm gönderim şablonu anahtarları 3 dilde tanımlıdır", () => {
+    const templateKeys = [
+      "templateRequestTitle",
+      "templateFromLabel",
+      "templateContactLabel",
+      "templateMessageLabel",
+      "templateNameLabel",
+      "templateDefaultMessage",
+      "templateSentVia",
+      "emailSubjectPrefix",
+      "emailBodyTitle",
+      "emailSentDateLabel",
+    ] as const;
+
+    for (const { lang, dict } of dicts) {
+      for (const key of templateKeys) {
+        expect(dict.contactForm[key], `${lang} contactForm.${key} eksik`).toBeDefined();
+        expect(dict.contactForm[key].length, `${lang} contactForm.${key} boş`).toBeGreaterThan(0);
+      }
+    }
+  });
+
   it("kurdish (Kurmanci) dictionary should contain authentic Hawar terms", () => {
     expect(kuDict.header.contact).toBe("TÊKILÎ");
     expect(kuDict.curatedWorks.tabAll).toBe("HEMÛ");

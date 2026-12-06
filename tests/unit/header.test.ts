@@ -16,7 +16,8 @@ describe("Header Component & Brand Lockup (Spec 0032 — sadeleştirilmiş chrom
   it("Header kaynak kodunda AR monogramı ve ABDULLAH KEKLİK marka kilidi mevcuttur", () => {
     expect(headerSource).toContain("logo-monogram-ar.png");
     expect(headerSource).toContain("ABDULLAH KEKLİK");
-    expect(headerSource).toContain("Parlak Siyah ve Bakır AR Monogramı");
+    // Dekoratif logo: ad metni hemen yanında olduğu için alt boş bırakılır (a11y)
+    expect(headerSource).toContain('alt=""');
   });
 
   it("Header yalnızca 3 temiz nav linki sunar: #works / #about / #contact", () => {
@@ -43,8 +44,13 @@ describe("Header Component & Brand Lockup (Spec 0032 — sadeleştirilmiş chrom
     expect(headerSource).toContain("t.header.menuOpen");
     expect(headerSource).toContain("t.header.menuClose");
     expect(headerSource).toContain('id="mobile-nav"');
-    // ESC ile kapatma (klavye erişilebilirliği)
+    // ESC ile kapatma + odak iadesi (klavye erişilebilirliği)
     expect(headerSource).toContain('e.key === "Escape"');
+    expect(headerSource).toContain("toggleRef.current?.focus()");
+    // md üstü genişlemede otomatik kapanma
+    expect(headerSource).toContain('matchMedia("(min-width: 768px)")');
+    // Menü daima DOM'da; görünürlük hidden ile yönetilir
+    expect(headerSource).toContain('"hidden"');
   });
 
   it("Header'da ⌘K, koordinat, yerel saat, open-to-work ve dizin perdesi bulunmaz", () => {

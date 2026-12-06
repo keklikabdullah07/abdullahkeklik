@@ -71,6 +71,9 @@
     "sectionBadge": "SECTION [04] — CONTACT & COMMISSIONS",
     "statusBadge": "Q1-Q2 2026 FOR NEW COMMISSIONS",
     "tagline": "LET'S BUILD TOGETHER / COMMISSIONS & COLLABORATIONS",
+    "headline1": "LET'S CRAFT",
+    "headline2": "TOGETHER.",
+    "logoAlt": "Abdullah Keklik White AK Monogram",
     "sendEmail": "SEND EMAIL",
     "footerTitle": "ABDULLAH KEKLİK STUDIO",
     "footerLoc": "37°09'N / 38°47'E — URFA, MESOPOTAMIA",
@@ -89,6 +92,16 @@
     "submitWhatsApp": "DISPATCH VIA WHATSAPP",
     "submitEmail": "DISPATCH VIA EMAIL",
     "validationError": "Please provide your name and at least one contact channel (email or phone).",
-    "directChannelsHeading": "DIRECT ACCESS CHANNELS"
+    "directChannelsHeading": "DIRECT ACCESS CHANNELS",
+    "templateRequestTitle": "CONTACT REQUEST",
+    "templateFromLabel": "From",
+    "templateContactLabel": "Contact",
+    "templateMessageLabel": "Message",
+    "templateNameLabel": "Name / Organization",
+    "templateDefaultMessage": "I would like to talk.",
+    "templateSentVia": "sent via",
+    "emailSubjectPrefix": "Contact Request",
+    "emailBodyTitle": "PARTRIDGE CONTACT FORM",
+    "emailSentDateLabel": "Sent on"
   }
 }

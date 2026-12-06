@@ -71,6 +71,9 @@
     "sectionBadge": "SECTION [04] — CONTACT & COMMISSIONS",
     "statusBadge": "Q1-Q2 2026 FOR NEW COMMISSIONS",
     "tagline": "BİRLİKTE ÜRETELİM / COMMISSIONS & COLLABORATIONS",
+    "headline1": "BİRLİKTE ÜRETELİM",
+    "headline2": "ZANAAT EDELİM.",
+    "logoAlt": "Abdullah Keklik Beyaz AK Monogramı",
     "sendEmail": "E-POSTA GÖNDER",
     "footerTitle": "ABDULLAH KEKLİK STUDIO",
     "footerLoc": "37°09'N / 38°47'E — URFA, MESOPOTAMIA",
@@ -89,6 +92,16 @@
     "submitWhatsApp": "WHATSAPP İLE GÖNDER",
     "submitEmail": "E-POSTA İLE İLET",
     "validationError": "Lütfen adınızı ve bir iletişim bilginizi (e-posta veya telefon) girin.",
-    "directChannelsHeading": "DOĞRUDAN İLETİŞİM KANALLARI"
+    "directChannelsHeading": "DOĞRUDAN İLETİŞİM KANALLARI",
+    "templateRequestTitle": "İLETİŞİM TALEBİ",
+    "templateFromLabel": "Kimden",
+    "templateContactLabel": "İletişim",
+    "templateMessageLabel": "Mesaj",
+    "templateNameLabel": "Ad / Kurum",
+    "templateDefaultMessage": "Görüşmek istiyorum.",
+    "templateSentVia": "üzerinden gönderildi.",
+    "emailSubjectPrefix": "İletişim Talebi",
+    "emailBodyTitle": "PARTRIDGE İLETİŞİM FORMU",
+    "emailSentDateLabel": "Gönderim Tarihi"
   }
 }

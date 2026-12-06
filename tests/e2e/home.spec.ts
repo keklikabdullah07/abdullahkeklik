@@ -47,11 +47,11 @@ test.describe("Partridge — Müşteri Odaklı Ana Sayfa (Spec 0032)", () => {
     await expect(languageSwitcher.getByRole("radio", { name: "EN" })).toBeVisible();
     await expect(languageSwitcher.getByRole("radio", { name: "KU" })).toBeVisible();
 
-    // AC-8: 4 bölüm görünür ve gerçekten boyutlu
-    const hero = page.locator("main > section").first();
-    const works = page.locator("#curated-works");
-    const about = page.locator("#about");
-    const contact = page.locator("#contact");
+    // AC-8: 4 bölüm görünür ve gerçekten boyutlu (A11y-first: region / contentinfo rolleri)
+    const hero = page.getByRole("region", { name: /ABDULLAH/i });
+    const works = page.getByRole("region", { name: /Seçilmiş Projeler/i });
+    const about = page.getByRole("region", { name: /Mühendislik Refleksi/i });
+    const contact = page.getByRole("contentinfo");
 
     for (const section of [hero, works, about, contact]) {
       await expect(section).toBeVisible();
@@ -78,6 +78,24 @@ test.describe("Partridge — Müşteri Odaklı Ana Sayfa (Spec 0032)", () => {
     expect(pageErrors, `Sayfa hataları: ${pageErrors.join(" | ")}`).toEqual([]);
   });
 
+  test("iletişim formu doğrulama hatasını erişilebilir biçimde duyurur", async ({ page }) => {
+    await page.goto("/");
+
+    const nameInput = page.getByLabel(/AD SOYAD/i);
+    const contactInput = page.getByLabel(/E-POSTA VEYA TELEFON/i);
+    await expect(nameInput).toHaveAttribute("aria-invalid", "false");
+
+    await page.getByRole("button", { name: /WHATSAPP İLE GÖNDER/i }).click();
+
+    // Next.js route announcer da role="alert" taşıdığı için kapsamı footer'a daralt
+    const alert = page.getByRole("contentinfo").getByRole("alert");
+    await expect(alert).toBeVisible();
+    await expect(nameInput).toHaveAttribute("aria-invalid", "true");
+    await expect(contactInput).toHaveAttribute("aria-invalid", "true");
+    await expect(nameInput).toHaveAttribute("aria-describedby", "inquiry-form-error");
+    await expect(contactInput).toHaveAttribute("aria-describedby", "inquiry-form-error");
+  });
+
   test("dil seçici çalışır ve EN seçildiğinde nav etiketleri değişir", async ({ page }) => {
     await page.goto("/");
 
@@ -93,7 +111,8 @@ test.describe("Partridge — Müşteri Odaklı Ana Sayfa (Spec 0032)", () => {
   test("/works/[slug] vaka sayfasına gezinme temiz çalışır", async ({ page }) => {
     await page.goto("/");
 
-    const firstCaseStudy = page.locator('#curated-works a[href^="/works/"]').first();
+    const works = page.getByRole("region", { name: /Seçilmiş Projeler/i });
+    const firstCaseStudy = works.getByRole("link", { name: /Detaylı Vaka İncelemesi/i }).first();
     await expect(firstCaseStudy).toBeVisible();
     const href = await firstCaseStudy.getAttribute("href");
     expect(href).toMatch(/^\/works\/.+/);
@@ -102,5 +121,42 @@ test.describe("Partridge — Müşteri Odaklı Ana Sayfa (Spec 0032)", () => {
     await expect(page).toHaveURL(new RegExp(`${href}$`));
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     await expect(page.getByRole("link", { name: /ARŞİVE GERİ DÖN/i })).toBeVisible();
+  });
+
+  test("mobil görünümde menü düğmesi ARIA sözleşmesi, Escape odak iadesi ve md üstü kapanma", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/");
+
+    const toggle = page.getByRole("button", { name: /Menü/i });
+    await expect(toggle).toBeVisible();
+    await expect(toggle).toHaveAttribute("aria-expanded", "false");
+    await expect(toggle).toHaveAttribute("aria-controls", "mobile-nav");
+
+    // aria-controls hedefi daima DOM'da olmalı
+    await expect(page.locator("#mobile-nav")).toHaveCount(1);
+    await expect(page.getByRole("navigation", { name: /Ana gezinme/i })).toBeHidden();
+
+    await toggle.click();
+    await expect(toggle).toHaveAttribute("aria-expanded", "true");
+
+    const mobileNav = page.getByRole("navigation", { name: /Ana gezinme/i });
+    await expect(mobileNav).toBeVisible();
+    await expect(mobileNav.getByRole("link", { name: "İŞLER" })).toBeVisible();
+    await expect(mobileNav.getByRole("link", { name: "HAKKIMDA" })).toBeVisible();
+    await expect(mobileNav.getByRole("link", { name: "İLETİŞİM" })).toBeVisible();
+
+    // Escape kapatır ve odağı düğmeye geri verir
+    await page.keyboard.press("Escape");
+    await expect(toggle).toHaveAttribute("aria-expanded", "false");
+    await expect(mobileNav).toBeHidden();
+    await expect(toggle).toBeFocused();
+
+    // Görünüm alanı md üstüne genişlerse menü otomatik kapanır
+    await toggle.click();
+    await expect(toggle).toHaveAttribute("aria-expanded", "true");
+    await page.setViewportSize({ width: 1024, height: 768 });
+    await expect(page.locator("#mobile-nav")).toBeHidden();
   });
 });

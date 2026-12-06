@@ -27,6 +27,7 @@ export function CuratedWorks() {
   return (
     <section
       id="curated-works"
+      aria-labelledby="works-heading"
       className="relative w-full py-24 px-6 md:px-12 max-w-7xl mx-auto border-t border-hairline"
     >
       {/* Üst Editoryal Başlık — #works çapası (Header nav hedefi) */}
@@ -37,7 +38,10 @@ export function CuratedWorks() {
               <div className="text-xs font-mono text-ink-muted uppercase tracking-widest mb-3">
                 <span>{t.curatedWorks.sectionBadge}</span>
               </div>
-              <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight text-ink font-sans">
+              <h2
+                id="works-heading"
+                className="text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight text-ink font-sans"
+              >
                 {t.curatedWorks.title}
               </h2>
             </div>

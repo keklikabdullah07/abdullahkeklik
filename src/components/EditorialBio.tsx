@@ -109,6 +109,7 @@ export function EditorialBio() {
   return (
     <section
       id="about"
+      aria-labelledby="about-heading"
       className="relative w-full py-28 px-6 md:px-12 max-w-7xl mx-auto border-t border-hairline transition-colors"
     >
       {/* Üst Künye */}
@@ -118,7 +119,10 @@ export function EditorialBio() {
             <div className="text-xs font-mono text-ink-muted uppercase tracking-widest mb-3">
               <span>{t.bio.sectionBadge}</span>
             </div>
-            <h2 className="text-3xl sm:text-5xl md:text-6xl font-bold tracking-tight text-ink font-sans leading-[1.05]">
+            <h2
+              id="about-heading"
+              className="text-3xl sm:text-5xl md:text-6xl font-bold tracking-tight text-ink font-sans leading-[1.05]"
+            >
               {t.bio.title1}
               <br />
               <span className="text-ink-body font-light">{t.bio.title2}</span>

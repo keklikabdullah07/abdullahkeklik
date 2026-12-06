@@ -73,6 +73,9 @@ export interface TranslationDictionary {
     sectionBadge: string;
     statusBadge: string;
     tagline: string;
+    headline1: string;
+    headline2: string;
+    logoAlt: string;
     sendEmail: string;
     footerTitle: string;
     footerLoc: string;
@@ -92,5 +95,15 @@ export interface TranslationDictionary {
     submitEmail: string;
     validationError: string;
     directChannelsHeading: string;
+    templateRequestTitle: string;
+    templateFromLabel: string;
+    templateContactLabel: string;
+    templateMessageLabel: string;
+    templateNameLabel: string;
+    templateDefaultMessage: string;
+    templateSentVia: string;
+    emailSubjectPrefix: string;
+    emailBodyTitle: string;
+    emailSentDateLabel: string;
   };
 }

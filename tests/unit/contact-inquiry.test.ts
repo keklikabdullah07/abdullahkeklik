@@ -99,6 +99,39 @@ describe("Müşteri Odaklı İletişim & Talep Formu (Spec 0032)", () => {
     }
   });
 
+  it("gönderim şablonlarında sabit Türkçe metin kalmaz, i18n anahtarları kullanılır", () => {
+    expect(formSource).not.toContain("İLETİŞİM TALEBİ");
+    expect(formSource).not.toContain("Görüşmek istiyorum.");
+    expect(formSource).not.toContain("Ad / Kurum");
+    expect(formSource).not.toContain("PARTRIDGE İLETİŞİM FORMU");
+
+    expect(formSource).toContain("t.contactForm.templateRequestTitle");
+    expect(formSource).toContain("t.contactForm.templateDefaultMessage");
+    expect(formSource).toContain("t.contactForm.templateNameLabel");
+    expect(formSource).toContain("t.contactForm.templateMessageLabel");
+  });
+
+  it("form hata bildirimi erişilebilir sözleşmeyi taşır ve odak halkası kullanır", () => {
+    expect(formSource).toContain('role="alert"');
+    expect(formSource).toContain('aria-live="polite"');
+    expect(formSource).toContain("aria-invalid={hasError}");
+    expect(formSource).toContain("aria-describedby={hasError ? ERROR_ID : undefined}");
+    expect(formSource).toContain("focus-visible:ring-2");
+    // Çıplak outline-none kalmamalı
+    expect(formSource).not.toMatch(/(?<!focus-visible:)outline-none/);
+    // WCAG AA kontrast: emerald-700 zemin + beyaz metin
+    expect(formSource).toContain("bg-emerald-700 hover:bg-emerald-800");
+    expect(formSource).not.toContain("bg-emerald-600");
+  });
+
+  it("GrandFinaleContact başlığı ve logo alt metni i18n sözlüğünden gelir", () => {
+    expect(contactSource).toContain("t.contact.headline1");
+    expect(contactSource).toContain("t.contact.headline2");
+    expect(contactSource).toContain("alt={t.contact.logoAlt}");
+    expect(contactSource).not.toContain("LET&apos;S CRAFT");
+    expect(contactSource).not.toContain(">TOGETHER.<");
+  });
+
   it("İletişim ve form bileşenlerinde yapay zeka klişesi ikonları kesinlikle bulunmaz", () => {
     const files = [
       "src/components/GrandFinaleContact.tsx",

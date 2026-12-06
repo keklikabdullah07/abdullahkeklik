@@ -71,6 +71,9 @@
     "sectionBadge": "BEŞ [04] — TÊKILÎ & HEVKARÎ",
     "statusBadge": "Q1-Q2 2026 JI BO PROJEYÊN NÛ",
     "tagline": "WERIN EM BI HEV RE ÇÊBIKIN / HEVKARÎ",
+    "headline1": "WERIN EM BI HEV RE",
+    "headline2": "ÇÊBIKIN.",
+    "logoAlt": "Monograma AK ya Spî ya Abdullah Keklik",
     "sendEmail": "E-POSTA BIŞÎNIN",
     "footerTitle": "ABDULLAH KEKLİK STUDIO",
     "footerLoc": "37°09'N / 38°47'E — RIHA, MEZOPOTAMYA",
@@ -89,6 +92,16 @@
     "submitWhatsApp": "BI WHATSAPPÊ BIŞÎNE",
     "submitEmail": "BI E-NAMEYÊ BIŞÎNE",
     "validationError": "Ji kerema xwe navê xwe û agahiyek têkiliyê (e-name an telefon) binivîsin.",
-    "directChannelsHeading": "QENALÊN TÊKILIYÊ YÊN RASTERAST"
+    "directChannelsHeading": "QENALÊN TÊKILIYÊ YÊN RASTERAST",
+    "templateRequestTitle": "DAXWAZA TÊKILIYÊ",
+    "templateFromLabel": "Ji",
+    "templateContactLabel": "Têkilî",
+    "templateMessageLabel": "Peyam",
+    "templateNameLabel": "Nav / Sazî",
+    "templateDefaultMessage": "Ez dixwazim bipeyivim.",
+    "templateSentVia": "hat şandin",
+    "emailSubjectPrefix": "Daxwaza Têkiliyê",
+    "emailBodyTitle": "FORMA TÊKILIYA PARTRIDGE",
+    "emailSentDateLabel": "Dîroka şandinê"
   }
 }

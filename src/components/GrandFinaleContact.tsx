@@ -40,9 +40,9 @@ export function GrandFinaleContact() {
             </p>
 
             <h2 className="text-4xl sm:text-6xl md:text-7xl lg:text-[5.5rem] font-bold tracking-tight text-canvas leading-[0.95] select-none font-sans">
-              LET&apos;S CRAFT
+              {t.contact.headline1}
               <br />
-              <span className="text-canvas/40">TOGETHER.</span>
+              <span className="text-canvas/40">{t.contact.headline2}</span>
             </h2>
 
             <div className="mt-10 pt-8 border-t border-white/10">
@@ -86,7 +86,7 @@ export function GrandFinaleContact() {
             <div className="relative h-10 w-[60px] sm:h-12 sm:w-[72px] shrink-0 flex items-center justify-center">
               <Image
                 src="/logo-monogram.png"
-                alt="Abdullah Keklik Beyaz AK Monogramı"
+                alt={t.contact.logoAlt}
                 width={72}
                 height={48}
                 className="object-contain w-full h-full"
