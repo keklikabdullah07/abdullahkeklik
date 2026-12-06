@@ -2,43 +2,39 @@ import fs from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 
+const walkSync = (dir: string): string[] => {
+  let results: string[] = [];
+  const list = fs.readdirSync(dir);
+  for (const file of list) {
+    const fullPath = path.join(dir, file);
+    const stat = fs.statSync(fullPath);
+    if (stat.isDirectory()) {
+      results = results.concat(walkSync(fullPath));
+    } else if (file.endsWith(".tsx") || file.endsWith(".ts")) {
+      results.push(fullPath);
+    }
+  }
+  return results;
+};
+
 describe("AI Slop & Cliché Purge Verification", () => {
-  it("CuratedWorks, Works Detail ve Manifesto bileşenlerinde Sparkles ikonu kalmamalıdır", () => {
-    const curatedPath = path.join(process.cwd(), "src/components/CuratedWorks.tsx");
-    const detailPath = path.join(process.cwd(), "src/app/works/[slug]/page.tsx");
-    const manifestoPath = path.join(process.cwd(), "src/components/TypographicManifesto.tsx");
-    const bioPath = path.join(process.cwd(), "src/components/EditorialBio.tsx");
-    const radarPath = path.join(process.cwd(), "src/components/ArsenalTechRadar.tsx");
+  it("yaşayan bileşenlerde Sparkles ikonu kalmamalıdır", () => {
+    const componentPaths = [
+      "src/components/CuratedWorks.tsx",
+      "src/components/EditorialBio.tsx",
+      "src/components/EditorialHero.tsx",
+      "src/components/GrandFinaleContact.tsx",
+      "src/components/Header.tsx",
+      "src/app/works/[slug]/page.tsx",
+    ];
 
-    const curated = fs.readFileSync(curatedPath, "utf-8");
-    const detail = fs.readFileSync(detailPath, "utf-8");
-    const manifesto = fs.readFileSync(manifestoPath, "utf-8");
-    const bio = fs.readFileSync(bioPath, "utf-8");
-    const radar = fs.readFileSync(radarPath, "utf-8");
-
-    expect(curated).not.toContain("Sparkles");
-    expect(detail).not.toContain("Sparkles");
-    expect(manifesto).not.toContain("Sparkles");
-    expect(bio).not.toContain("Sparkles");
-    expect(radar).not.toContain("Sparkles");
+    for (const relPath of componentPaths) {
+      const content = fs.readFileSync(path.resolve(process.cwd(), relPath), "utf-8");
+      expect(content, `${relPath} Sparkles içermemeli`).not.toContain("Sparkles");
+    }
   });
 
   it("Tüm src dizini genelinde hiçbir bileşende Sparkles, Wand, Bot gibi AI klişe ikonları bulunamaz", () => {
-    const walkSync = (dir: string): string[] => {
-      let results: string[] = [];
-      const list = fs.readdirSync(dir);
-      for (const file of list) {
-        const fullPath = path.join(dir, file);
-        const stat = fs.statSync(fullPath);
-        if (stat.isDirectory()) {
-          results = results.concat(walkSync(fullPath));
-        } else if (file.endsWith(".tsx") || file.endsWith(".ts")) {
-          results.push(fullPath);
-        }
-      }
-      return results;
-    };
-
     const allSourceFiles = walkSync(path.join(process.cwd(), "src"));
     const forbiddenIcons = ["Sparkles", "Wand", "Bot", "Brain"];
 
@@ -57,14 +53,23 @@ describe("AI Slop & Cliché Purge Verification", () => {
     }
   });
 
-  it("Preloader bileşeninde sahte sci-fi/NASA telemetri dizgileri bulunmamalıdır", () => {
-    const preloaderPath = path.join(process.cwd(), "src/components/EditorialPreloader.tsx");
-    const preloader = fs.readFileSync(preloaderPath, "utf-8");
+  it("preloader bileşeni silinmiştir ve sahte telemetri dizgileri src içinde kalmamıştır", () => {
+    expect(
+      fs.existsSync(path.resolve(process.cwd(), "src/components/EditorialPreloader.tsx")),
+    ).toBe(false);
 
-    expect(preloader).not.toContain("CALIBRATING HIGH-FIDELITY SHADERS");
-    expect(preloader).not.toContain("ALL SYSTEMS GO");
-    expect(preloader).not.toContain("INITIALIZING ARCHITECTURAL GRID");
-    expect(preloader).toContain("EDİTORYAL KILAVUZ & TİPOGRAFİ");
+    const telemetryStrings = [
+      "CALIBRATING HIGH-FIDELITY SHADERS",
+      "ALL SYSTEMS GO",
+      "INITIALIZING ARCHITECTURAL GRID",
+    ];
+
+    for (const filePath of walkSync(path.join(process.cwd(), "src"))) {
+      const content = fs.readFileSync(filePath, "utf-8");
+      for (const telemetry of telemetryStrings) {
+        expect(content, `${filePath} sahte telemetri içermemeli`).not.toContain(telemetry);
+      }
+    }
   });
 
   it("Çeviri dosyalarında AI savunmacı klişe metinler yer almamalıdır", () => {

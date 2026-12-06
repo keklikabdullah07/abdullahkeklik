@@ -26,7 +26,7 @@ export function CommissionInquiryForm() {
     e.preventDefault();
     if (!validate()) return;
 
-    const textPayload = `*PARTRIDGE // İLETİŞİM TALEBİ*\n\n*Kimden:* ${name.trim()}\n*İletişim:* ${contact.trim()}\n\n*Mesaj:*\n${message.trim() || "Görüşmek istiyorum."}\n\n_https://abdullahkeklik.com üzerinden gönderildi._`;
+    const textPayload = `*PARTRIDGE // İLETİŞİM TALEBİ*\n\n*Kimden:* ${name.trim()}\n*İletişim:* ${contact.trim()}\n\n*Mesaj:*\n${message.trim() || "Görüşmek istiyorum."}\n\n_https://abdullahkeklik.dev üzerinden gönderildi._`;
 
     window.open(
       `https://wa.me/905531675669?text=${encodeURIComponent(textPayload)}`,

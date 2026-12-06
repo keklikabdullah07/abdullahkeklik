@@ -3,26 +3,57 @@ import path from "node:path";
 import { Header } from "@/components/Header";
 import { describe, expect, it } from "vitest";
 
-describe("Header Component & Brand Lockup", () => {
+const headerSource = fs.readFileSync(
+  path.resolve(process.cwd(), "src/components/Header.tsx"),
+  "utf-8",
+);
+
+describe("Header Component & Brand Lockup (Spec 0032 — sadeleştirilmiş chrome)", () => {
   it("Header geçerli bir React bileşen fonksiyonudur", () => {
     expect(typeof Header).toBe("function");
   });
 
   it("Header kaynak kodunda AR monogramı ve ABDULLAH KEKLİK marka kilidi mevcuttur", () => {
-    const headerPath = path.resolve(process.cwd(), "src/components/Header.tsx");
-    expect(fs.existsSync(headerPath)).toBe(true);
-
-    const source = fs.readFileSync(headerPath, "utf-8");
-    expect(source).toContain("logo-monogram-ar.png");
-    expect(source).toContain("ABDULLAH KEKLİK");
-    expect(source).toContain("Parlak Siyah ve Bakır AR Monogramı");
+    expect(headerSource).toContain("logo-monogram-ar.png");
+    expect(headerSource).toContain("ABDULLAH KEKLİK");
+    expect(headerSource).toContain("Parlak Siyah ve Bakır AR Monogramı");
   });
 
-  it("Header içinde dizin butonu ve erişilebilirlik öznitelikleri mevcuttur", () => {
-    const headerPath = path.resolve(process.cwd(), "src/components/Header.tsx");
-    const source = fs.readFileSync(headerPath, "utf-8");
+  it("Header yalnızca 3 temiz nav linki sunar: #works / #about / #contact", () => {
+    expect(headerSource).toContain('href: "#works"');
+    expect(headerSource).toContain('href: "#about"');
+    expect(headerSource).toContain('href: "#contact"');
+    expect(headerSource).toContain("t.header.works");
+    expect(headerSource).toContain("t.header.about");
+    expect(headerSource).toContain("t.header.contact");
+    expect(headerSource).toContain("t.header.navLabel");
 
-    expect(source).toContain('aria-label="Editoryal dizini aç"');
-    expect(source).toContain("LanguageSwitcher");
+    // 3 link dışında çapa üretilmemeli
+    const hrefMatches = headerSource.match(/href: "#[a-z-]+"/g) ?? [];
+    expect(hrefMatches).toHaveLength(3);
+  });
+
+  it("Header TR/EN/KU dil seçicisini barındırır", () => {
+    expect(headerSource).toContain("LanguageSwitcher");
+  });
+
+  it("Mobil menü aç/kapa düğmesi ARIA sözleşmesini taşır", () => {
+    expect(headerSource).toContain("aria-expanded={menuOpen}");
+    expect(headerSource).toContain('aria-controls="mobile-nav"');
+    expect(headerSource).toContain("t.header.menuOpen");
+    expect(headerSource).toContain("t.header.menuClose");
+    expect(headerSource).toContain('id="mobile-nav"');
+    // ESC ile kapatma (klavye erişilebilirliği)
+    expect(headerSource).toContain('e.key === "Escape"');
+  });
+
+  it("Header'da ⌘K, koordinat, yerel saat, open-to-work ve dizin perdesi bulunmaz", () => {
+    expect(headerSource).not.toContain("CommandPalette");
+    expect(headerSource).not.toContain("EditorialDirectoryModal");
+    expect(headerSource).not.toContain("useLocalTime");
+    expect(headerSource).not.toContain("openToWork");
+    expect(headerSource).not.toContain("⌘K");
+    expect(headerSource).not.toContain("37°09");
+    expect(headerSource).not.toContain('aria-label="Editoryal dizini aç"');
   });
 });

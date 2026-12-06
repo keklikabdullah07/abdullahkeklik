@@ -1,5 +1,12 @@
 import { defineConfig, devices } from "@playwright/test";
 
+// CI'da ortam değişkeni tanımlı değilse Playwright kendi indirdiği tarayıcıyı kullanır.
+// Yerel makinede indirme yapmadan mevcut Chrome'u kullanmak için:
+//   PLAYWRIGHT_EXECUTABLE_PATH=/usr/bin/google-chrome npx playwright test
+const PORT = process.env.PORT ?? "3042";
+const BASE_URL = process.env.BASE_URL ?? `http://localhost:${PORT}`;
+const executablePath = process.env.PLAYWRIGHT_EXECUTABLE_PATH || undefined;
+
 export default defineConfig({
   testDir: "./tests/e2e",
   fullyParallel: true,
@@ -8,8 +15,9 @@ export default defineConfig({
   workers: process.env.CI ? 1 : undefined,
   reporter: "list",
   use: {
-    baseURL: "http://localhost:3042",
+    baseURL: BASE_URL,
     trace: "on-first-retry",
+    launchOptions: executablePath ? { executablePath } : {},
   },
   projects: [
     {
@@ -18,8 +26,8 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: "npm run dev",
-    url: "http://localhost:3042",
+    command: `npx next dev -H 0.0.0.0 -p ${PORT}`,
+    url: BASE_URL,
     reuseExistingServer: !process.env.CI,
     timeout: 120000,
   },

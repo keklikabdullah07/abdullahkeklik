@@ -5,16 +5,14 @@ import ku from "@/locales/ku.json";
 import tr from "@/locales/tr.json";
 import { describe, expect, it } from "vitest";
 
-describe("Senior Full-Stack Refactor & Yellow Dot Purge (SPEC-0025)", () => {
-  it("temizlenen bileşenlerde yapay sarı/kehribar ve animasyonlu durum noktası bulunmamalıdır", () => {
+describe("Senior Full-Stack Refactor & Yellow Dot Purge (SPEC-0025 + Spec 0032)", () => {
+  it("yaşayan bileşenlerde yapay sarı/kehribar ve animasyonlu durum noktası bulunmamalıdır", () => {
     const componentsToCheck = [
       "src/components/CuratedWorks.tsx",
-      "src/components/TypographicManifesto.tsx",
       "src/components/EditorialBio.tsx",
-      "src/components/InteractiveMedallion.tsx",
+      "src/components/EditorialHero.tsx",
       "src/components/GrandFinaleContact.tsx",
-      "src/components/EditorialDirectoryModal.tsx",
-      "src/components/EditorialPreloader.tsx",
+      "src/components/Header.tsx",
       "src/app/works/[slug]/page.tsx",
     ];
 
@@ -23,20 +21,23 @@ describe("Senior Full-Stack Refactor & Yellow Dot Purge (SPEC-0025)", () => {
       const content = fs.readFileSync(fullPath, "utf-8");
 
       // bg-amber dekoratif noktalar temizlenmiş olmalı
-      expect(content).not.toMatch(/rounded-full bg-amber/);
+      expect(content, `${relPath} amber nokta`).not.toMatch(/rounded-full bg-amber/);
       // animate-pulse durum noktaları temizlenmiş olmalı
-      expect(content).not.toMatch(/rounded-full bg-primary animate-pulse/);
+      expect(content, `${relPath} animate-pulse`).not.toMatch(
+        /rounded-full bg-primary animate-pulse/,
+      );
     }
   });
 
-  it("Header'da canlı atölye durum noktası kaldırılmış, marka logosundaki imza nokta korunmuş olmalıdır", () => {
+  it("Header'da canlı durum noktası yoktur, marka kilidi monogram görseliyle korunur", () => {
     const headerPath = path.resolve(process.cwd(), "src/components/Header.tsx");
     const content = fs.readFileSync(headerPath, "utf-8");
 
-    // Canlı durum rozetindeki animate-pulse noktası temizlendi
     expect(content).not.toMatch(/rounded-full bg-primary animate-pulse/);
-    // Marka logosu "ABDULLAH KEKLİK." imza noktası korunuyor
-    expect(content).toMatch(/ABDULLAH KEKLİK[\s\S]*?rounded-full bg-primary/);
+    // Spec 0032: sahte durum noktası tamamen kaldırıldı
+    expect(content).not.toMatch(/rounded-full bg-primary/);
+    expect(content).toContain("logo-monogram-ar.png");
+    expect(content).toContain("ABDULLAH KEKLİK");
   });
 
   it("EditorialHero'da Abdullah KEKLİK. imza noktası yerinde durmalıdır", () => {
@@ -51,7 +52,6 @@ describe("Senior Full-Stack Refactor & Yellow Dot Purge (SPEC-0025)", () => {
     // TR
     expect(tr.header.discipline).toBe("FULL-STACK SYSTEMS & ARCHITECTURE");
     expect(tr.hero.quote).toContain("arka uç");
-    expect(tr.manifesto.p1).not.toContain("Mezopotamya'nın ilk yazılı taş tabletlerindeki");
     expect(tr.bio.title1).toBe("Mühendislik Refleksi &");
 
     // EN
@@ -59,9 +59,19 @@ describe("Senior Full-Stack Refactor & Yellow Dot Purge (SPEC-0025)", () => {
     expect(en.hero.quote).toContain("resilient backends");
     expect(en.bio.title1).toBe("Engineering Rigor &");
 
-    // KU
-    expect(ku.header.discipline).toBe("FULL-STACK SYSTEMS & ARCHITECTURE");
+    // KU (Kurmanci)
+    expect(ku.header.discipline).toBe("FULL-STACK SÎSTEM & MÎMARÎ");
     expect(ku.hero.quote).toContain("Sîstemên pişta bihêz");
     expect(ku.bio.title1).toBe("Refleksa Endezyariyê Û");
+  });
+
+  it("manifesto namespace'i Spec 0032 ile kaldırılmıştır", () => {
+    for (const [lang, dict] of [
+      ["TR", tr],
+      ["EN", en],
+      ["KU", ku],
+    ] as const) {
+      expect(dict, `${lang} manifesto kalmamalı`).not.toHaveProperty("manifesto");
+    }
   });
 });

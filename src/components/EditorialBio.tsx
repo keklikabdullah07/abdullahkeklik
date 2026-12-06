@@ -1,74 +1,105 @@
 "use client";
 
 import { useI18n } from "@/context/LanguageContext";
-import { Award, Check, Compass, Cpu, Feather, History, Shield } from "lucide-react";
-import Image from "next/image";
-import React from "react";
+import { Cpu, Feather, Shield } from "lucide-react";
+import type React from "react";
 import { RevealOnScroll } from "./MotionWrapper";
+
+interface Discipline {
+  number: string;
+  titleKey: "discipline1Title" | "discipline2Title" | "discipline3Title" | "discipline4Title";
+  subtitleKey:
+    | "discipline1Subtitle"
+    | "discipline2Subtitle"
+    | "discipline3Subtitle"
+    | "discipline4Subtitle";
+  stack: string[];
+}
+
+const disciplines: Discipline[] = [
+  {
+    number: "01",
+    titleKey: "discipline1Title",
+    subtitleKey: "discipline1Subtitle",
+    stack: ["React 19", "Next.js", "Framer Motion", "Lenis", "Tailwind"],
+  },
+  {
+    number: "02",
+    titleKey: "discipline2Title",
+    subtitleKey: "discipline2Subtitle",
+    stack: ["TypeScript", "Rust / WASM", "Go", "Kafka", "PostgreSQL"],
+  },
+  {
+    number: "03",
+    titleKey: "discipline3Title",
+    subtitleKey: "discipline3Subtitle",
+    stack: ["Design Tokens", "Radix Primitives", "A11y-First", "Storybook"],
+  },
+  {
+    number: "04",
+    titleKey: "discipline4Title",
+    subtitleKey: "discipline4Subtitle",
+    stack: ["SVG Primitives", "Canvas Transforms", "Schema Plugins", "Zod"],
+  },
+];
 
 interface Principle {
   number: string;
-  title: string;
-  subtitle: string;
-  description: string;
+  titleKey: "principle1Title" | "principle2Title" | "principle3Title";
+  subtitleKey: "principle1Subtitle" | "principle2Subtitle" | "principle3Subtitle";
+  descKey: "principle1Desc" | "principle2Desc" | "principle3Desc";
   icon: typeof Shield;
 }
 
 const principles: Principle[] = [
   {
     number: "01",
-    title: "Boring Technology & Sağlam Omurga",
-    subtitle: "Rüştünü İspatlamış Temeller",
-    description:
-      "Her gün yeni çıkan kırılgan kütüphaneler yerine; PostgreSQL, Linux, TypeScript ve LTS standartlarıyla kaya gibi sağlam, 10 yıl sonra da dimdik ayakta duracak sistemler inşa ederim.",
+    titleKey: "principle1Title",
+    subtitleKey: "principle1Subtitle",
+    descKey: "principle1Desc",
     icon: Shield,
   },
   {
     number: "02",
-    title: "Taktil Arayüz ve Tipografik Zanaat",
-    subtitle: "Kullanıcı Ergonomisi ve Görsel Disiplin",
-    description:
-      "Gereksiz süsler ve yapay şablonlar yerine; saf tipografi, doğru negatif alan, erişilebilirlik (WCAG AA) ve kullanıcının parmak uçlarında hissettiği gecikmesiz bir akış tasarlarım.",
+    titleKey: "principle2Title",
+    subtitleKey: "principle2Subtitle",
+    descKey: "principle2Desc",
     icon: Feather,
   },
   {
     number: "03",
-    title: "Zero-GC / 60 FPS Titizliği",
-    subtitle: "Düşük Seviyeli Performans Hassasiyeti",
-    description:
-      "Kullanıcının gözü 16 milisaniyelik gecikmeyi hisseder. Bellek tahsisini optimize eden, çöp toplayıcı duraklamalarını sıfırlayan ve tarayıcıyı kasmayan kod yazarım.",
+    titleKey: "principle3Title",
+    subtitleKey: "principle3Subtitle",
+    descKey: "principle3Desc",
     icon: Cpu,
   },
 ];
 
 interface Milestone {
   year: string;
-  role: string;
-  organization: string;
-  description: string;
+  roleKey: "milestone1Role" | "milestone2Role" | "milestone3Role";
+  orgKey: "milestone1Org" | "milestone2Org" | "milestone3Org";
+  descKey: "milestone1Desc" | "milestone2Desc" | "milestone3Desc";
 }
 
 const milestones: Milestone[] = [
   {
     year: "2026",
-    role: "Full-Stack Mühendisi & Kreatif Teknolojist",
-    organization: "Abdullah Keklik Studio · Urfa / Remote",
-    description:
-      "Dağıtık sistemler, .NET 9 ve Next.js tabanlı yüksek performanslı web mimarileri ve Rust/WASM tabanlı açık kaynak kural motoru tasarımı.",
+    roleKey: "milestone1Role",
+    orgKey: "milestone1Org",
+    descKey: "milestone1Desc",
   },
   {
     year: "2025",
-    role: "Sistem & Backend Mühendisliği",
-    organization: "Açık Kaynak & Bağımsız Projeler",
-    description:
-      "C# .NET 9 ile kriptografik veri mühürleme omurgası (BloodSeal) ve WebSocket tabanlı eşzamanlı işbirliği ekosistemi (weCAN) geliştirilmesi.",
+    roleKey: "milestone2Role",
+    orgKey: "milestone2Org",
+    descKey: "milestone2Desc",
   },
   {
     year: "2024",
-    role: "Full-Stack Web Geliştirme & Veri Analitiği",
-    organization: "Özel Tasarım & Web Çözümleri",
-    description:
-      "KidsCare çocuk gelişim takip paneli, Ismail Portfoy finansal analiz dashboard'u ve modern TypeScript bileşen mimarileri.",
+    roleKey: "milestone3Role",
+    orgKey: "milestone3Org",
+    descKey: "milestone3Desc",
   },
 ];
 
@@ -80,7 +111,7 @@ export function EditorialBio() {
       id="about"
       className="relative w-full py-28 px-6 md:px-12 max-w-7xl mx-auto border-t border-hairline transition-colors"
     >
-      {/* Üst Dizin Künyesi */}
+      {/* Üst Künye */}
       <RevealOnScroll>
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-12 border-b border-hairline">
           <div>
@@ -100,58 +131,17 @@ export function EditorialBio() {
         </div>
       </RevealOnScroll>
 
-      {/* 1. Katman: Kadim Kökler & Manifestal Anlatı (2 Kolon) */}
+      {/* Anlatı: Alıntı + Biyografik Özet */}
       <RevealOnScroll delay={0.1}>
-        <div className="py-16 md:py-24 grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start border-b border-hairline">
-          {/* Sol: Büyük Alıntı & Amblem */}
-          <div className="lg:col-span-5 space-y-8">
-            {/* Müze Kalitesinde Zanaat Plaketi & Lüks Kınalı Keklik Amblemi */}
-            <div className="p-6 rounded-2xl bg-surface border border-hairline shadow-warm flex flex-col sm:flex-row items-center sm:items-start gap-6 group hover:border-primary/50 transition-all duration-300">
-              <div className="relative w-28 h-28 sm:w-32 sm:h-32 flex-shrink-0 rounded-xl overflow-hidden bg-canvas border border-hairline/80 shadow-md ring-1 ring-primary/20 group-hover:ring-primary/60 transition-all duration-500">
-                <Image
-                  src="/chukar_partridge_luxury_emblem.jpg"
-                  alt="Kınalı Keklik (Chukar Partridge) Lüks Zanaat Amblemi"
-                  fill
-                  sizes="(max-width: 640px) 112px, 128px"
-                  className="object-cover group-hover:scale-105 transition-transform duration-700 ease-[cubic-bezier(0.34,1.56,0.64,1)]"
-                />
-                <div
-                  className="absolute inset-0 bg-gradient-to-tr from-primary/10 via-transparent to-amber/10 pointer-events-none"
-                  aria-hidden="true"
-                />
-              </div>
-
-              <div className="flex flex-col justify-between h-full py-1 text-center sm:text-left">
-                <div>
-                  <div className="text-[10px] font-mono text-primary uppercase tracking-widest mb-1.5 font-semibold text-center sm:text-left">
-                    <span>{t.bio.specimenLabel}</span>
-                  </div>
-                  <h3 className="text-lg font-bold text-ink font-sans">{t.bio.totemTitle}</h3>
-                  <p className="text-xs font-sans text-ink-muted mt-1 leading-relaxed">
-                    {t.bio.totemDesc}
-                  </p>
-                </div>
-
-                <div className="mt-4 pt-3 border-t border-hairline/60 flex items-center justify-center sm:justify-start gap-3 text-[11px] font-mono text-ink-muted">
-                  <span>37°09&apos;N</span>
-                  <span className="inline-block w-1 h-1 rounded-full bg-hairline" />
-                  <span>{t.bio.totemMeta}</span>
-                </div>
-              </div>
-            </div>
-
+        <div className="py-16 md:py-20 grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start border-b border-hairline">
+          <div className="lg:col-span-5">
             <blockquote className="text-2xl sm:text-3xl font-light text-ink font-sans leading-snug">
               &ldquo;{t.bio.quote}{" "}
               <span className="font-semibold text-primary">{t.bio.quoteHighlight}</span>
               &rdquo;
             </blockquote>
-
-            <div className="text-xs font-mono text-ink-muted pt-2">
-              <span>{t.bio.chukarLabel}</span>
-            </div>
           </div>
 
-          {/* Sağ: Biyografik Anlatı */}
           <div className="lg:col-span-7 space-y-6 text-base sm:text-lg text-ink-body font-sans leading-relaxed">
             <p>{t.bio.narrativeP1}</p>
             <p>{t.bio.narrativeP2}</p>
@@ -162,21 +152,56 @@ export function EditorialBio() {
         </div>
       </RevealOnScroll>
 
-      {/* 2. Katman: 3 Çelik İlke (3 Kolonlu Kart Izgarası) */}
-      <div className="py-16 md:py-24 border-b border-hairline">
+      {/* Uzmanlık & Yığın (Manifesto özü) */}
+      <div className="py-16 md:py-20 border-b border-hairline">
         <RevealOnScroll>
-          <div className="flex items-center justify-between gap-4 mb-12">
-            <div>
-              <span className="text-xs font-mono text-primary uppercase tracking-widest block mb-2">
-                {t.bio.principlesBadge}
-              </span>
-              <h3 className="text-2xl sm:text-3xl font-bold tracking-tight text-ink font-sans">
-                {t.bio.principlesTitle}
-              </h3>
-            </div>
-            <span className="hidden sm:inline text-xs font-mono text-ink-muted">
-              [ 03 DEĞİŞMEZ KURAL ]
+          <div className="mb-10">
+            <span className="text-xs font-mono text-primary uppercase tracking-widest block mb-2">
+              {t.bio.expertiseBadge}
             </span>
+            <h3 className="text-2xl sm:text-3xl font-bold tracking-tight text-ink font-sans">
+              {t.bio.expertiseTitle}
+            </h3>
+          </div>
+        </RevealOnScroll>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-8">
+          {disciplines.map((disc, idx) => (
+            <RevealOnScroll key={disc.number} delay={idx * 0.06}>
+              <div className="flex items-baseline gap-4">
+                <span className="font-mono text-xs text-primary font-bold">[{disc.number}]</span>
+                <div className="flex-1">
+                  <h4 className="text-lg sm:text-xl font-bold text-ink font-sans tracking-tight">
+                    {t.bio[disc.titleKey]}
+                  </h4>
+                  <p className="text-xs font-mono text-amber mt-1">{t.bio[disc.subtitleKey]}</p>
+                  <div className="flex flex-wrap gap-1.5 mt-4">
+                    {disc.stack.map((item) => (
+                      <span
+                        key={item}
+                        className="text-[11px] font-mono px-2.5 py-1 rounded bg-canvas border border-hairline text-ink-muted"
+                      >
+                        {item}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </RevealOnScroll>
+          ))}
+        </div>
+      </div>
+
+      {/* Çalışma Prensipleri */}
+      <div className="py-16 md:py-20 border-b border-hairline">
+        <RevealOnScroll>
+          <div className="mb-10">
+            <span className="text-xs font-mono text-primary uppercase tracking-widest block mb-2">
+              {t.bio.principlesBadge}
+            </span>
+            <h3 className="text-2xl sm:text-3xl font-bold tracking-tight text-ink font-sans">
+              {t.bio.principlesTitle}
+            </h3>
           </div>
         </RevealOnScroll>
 
@@ -185,26 +210,26 @@ export function EditorialBio() {
             const Icon = principle.icon;
             return (
               <RevealOnScroll key={principle.number} delay={idx * 0.1}>
-                <div className="group p-8 rounded-xl bg-surface border border-hairline hover:border-primary transition-all duration-300 hover:shadow-warm flex flex-col justify-between h-full">
+                <div className="p-8 rounded-xl bg-surface border border-hairline flex flex-col justify-between h-full">
                   <div>
                     <div className="flex items-center justify-between mb-6">
                       <span className="text-xs font-mono text-primary font-semibold">
                         [{principle.number}]
                       </span>
-                      <div className="p-2.5 rounded-lg bg-canvas border border-hairline text-ink-muted group-hover:text-primary transition-colors">
+                      <div className="p-2.5 rounded-lg bg-canvas border border-hairline text-ink-muted">
                         <Icon className="w-4 h-4" />
                       </div>
                     </div>
 
-                    <h4 className="text-xl font-bold text-ink font-sans tracking-tight mb-2 group-hover:text-primary transition-colors">
-                      {principle.title}
+                    <h4 className="text-xl font-bold text-ink font-sans tracking-tight mb-2">
+                      {t.bio[principle.titleKey]}
                     </h4>
                     <div className="text-xs font-mono text-amber font-medium mb-4">
-                      {principle.subtitle}
+                      {t.bio[principle.subtitleKey]}
                     </div>
 
                     <p className="text-sm text-ink-body font-sans leading-relaxed">
-                      {principle.description}
+                      {t.bio[principle.descKey]}
                     </p>
                   </div>
                 </div>
@@ -214,10 +239,10 @@ export function EditorialBio() {
         </div>
       </div>
 
-      {/* 3. Katman: Seçilmiş Dönüm Noktaları (Zaman Çizelgesi) */}
+      {/* Seçilmiş Dönüm Noktaları */}
       <RevealOnScroll>
-        <div className="pt-16 md:pt-24">
-          <div className="flex items-center justify-between gap-4 mb-12">
+        <div className="pt-16 md:pt-20">
+          <div className="flex items-center justify-between gap-4 mb-10">
             <div>
               <span className="text-xs font-mono text-amber uppercase tracking-widest block mb-2">
                 {t.bio.timelineBadge}
@@ -233,18 +258,20 @@ export function EditorialBio() {
             {milestones.map((m) => (
               <div
                 key={m.year}
-                className="p-6 md:p-8 flex flex-col md:flex-row md:items-start justify-between gap-6 hover:bg-surface transition-colors"
+                className="p-6 md:p-8 flex flex-col md:flex-row md:items-start justify-between gap-6"
               >
                 <div className="flex items-baseline gap-6 md:gap-10 md:w-1/3">
                   <span className="font-mono text-lg font-bold text-primary">[{m.year}]</span>
                   <div>
-                    <h4 className="text-base font-bold text-ink font-sans">{m.role}</h4>
-                    <p className="text-xs font-mono text-ink-muted mt-1">{m.organization}</p>
+                    <h4 className="text-base font-bold text-ink font-sans">{t.bio[m.roleKey]}</h4>
+                    <p className="text-xs font-mono text-ink-muted mt-1">{t.bio[m.orgKey]}</p>
                   </div>
                 </div>
 
                 <div className="md:w-2/3">
-                  <p className="text-sm font-sans text-ink-body leading-relaxed">{m.description}</p>
+                  <p className="text-sm font-sans text-ink-body leading-relaxed">
+                    {t.bio[m.descKey]}
+                  </p>
                 </div>
               </div>
             ))}

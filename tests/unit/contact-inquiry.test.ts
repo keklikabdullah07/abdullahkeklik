@@ -7,50 +7,60 @@ import kuDict from "@/locales/ku.json";
 import trDict from "@/locales/tr.json";
 import { describe, expect, it } from "vitest";
 
-describe("Omnichannel Contact & Commission Inquiry (Çok Kanallı İletişim & Talep Formu)", () => {
+const contactSource = fs.readFileSync(
+  path.resolve(process.cwd(), "src/components/GrandFinaleContact.tsx"),
+  "utf-8",
+);
+const formSource = fs.readFileSync(
+  path.resolve(process.cwd(), "src/components/CommissionInquiryForm.tsx"),
+  "utf-8",
+);
+
+describe("Müşteri Odaklı İletişim & Talep Formu (Spec 0032)", () => {
   it("CommissionInquiryForm ve GrandFinaleContact geçerli bileşen fonksiyonlarıdır", () => {
     expect(typeof CommissionInquiryForm).toBe("function");
     expect(typeof GrandFinaleContact).toBe("function");
   });
 
-  it("GrandFinaleContact bileşeninde WhatsApp, Telegram, Instagram ve E-posta kanalları eksiksiz yer alır", () => {
-    const contactPath = path.resolve(process.cwd(), "src/components/GrandFinaleContact.tsx");
-    expect(fs.existsSync(contactPath)).toBe(true);
-    const source = fs.readFileSync(contactPath, "utf-8");
-
+  it("GrandFinaleContact birincil kanal olarak yalnızca WhatsApp ve E-posta sunar", () => {
     // WhatsApp
-    expect(source).toContain("wa.me/");
-    expect(source).toContain("905531675669");
-    expect(source).toContain("+90 553 167 56 69");
-
-    // Telegram
-    expect(source).toContain("t.me/+");
-
-    // Instagram
-    expect(source).toContain("instagram.com/");
-    expect(source).toContain("_keklikabdullah");
+    expect(contactSource).toContain("wa.me/");
+    expect(contactSource).toContain("905531675669");
+    expect(contactSource).toContain("+90 553 167 56 69");
 
     // E-posta
-    expect(source).toContain("keklikabdullah07@gmail.com");
-
-    // Alt ağ bağlantıları
-    expect(source).toContain("INSTAGRAM");
-    expect(source).toContain("TELEGRAM");
+    expect(contactSource).toContain("keklikabdullah07@gmail.com");
+    expect(contactSource).toContain("mailto:");
+    expect(contactSource).toContain("t.contact.sendEmail");
   });
 
-  it("CommissionInquiryForm bileşeni form alanlarını ve çift gönderim aksiyonunu içerir", () => {
-    const formPath = path.resolve(process.cwd(), "src/components/CommissionInquiryForm.tsx");
-    expect(fs.existsSync(formPath)).toBe(true);
-    const source = fs.readFileSync(formPath, "utf-8");
+  it("GrandFinaleContact Telegram ve Instagram birincil dispatch gürültüğü taşımaz", () => {
+    expect(contactSource).not.toContain("t.me/");
+    expect(contactSource).not.toContain("instagram.com/");
+    expect(contactSource).not.toContain("TELEGRAM");
+    expect(contactSource).not.toContain("INSTAGRAM");
+    expect(contactSource).not.toContain("CommandPalette");
+  });
 
-    // Form inputları
-    expect(source).toContain('id="inquiry-name"');
-    expect(source).toContain('id="inquiry-contact"');
-    expect(source).toContain('id="inquiry-message"');
+  it("GrandFinaleContact footer'da sade GitHub / LinkedIn linkleri bırakır", () => {
+    expect(contactSource).toContain("https://github.com/keklikabdullah07");
+    expect(contactSource).toContain("https://www.linkedin.com/in/keklikabdullah/");
+    expect(contactSource).toContain("GITHUB");
+    expect(contactSource).toContain("LINKEDIN");
+  });
 
-    // WhatsApp ve E-posta aksiyonları
-    expect(source).toContain("wa.me/905531675669");
-    expect(source).toContain("mailto:keklikabdullah07@gmail.com");
+  it("CommissionInquiryForm form alanlarını ve çift gönderim aksiyonunu içerir", () => {
+    expect(formSource).toContain('id="inquiry-name"');
+    expect(formSource).toContain('id="inquiry-contact"');
+    expect(formSource).toContain('id="inquiry-message"');
+
+    expect(formSource).toContain("wa.me/905531675669");
+    expect(formSource).toContain("mailto:keklikabdullah07@gmail.com");
+  });
+
+  it("gönderim şablonlarında abdullahkeklik.dev geçer, .com alan adı kalmaz", () => {
+    expect(formSource).toContain("abdullahkeklik.dev");
+    expect(formSource).not.toContain("abdullahkeklik.com");
   });
 
   it("i18n sözlüklerinde contactForm anahtarları eksiksiz yer alır", () => {
@@ -60,37 +70,33 @@ describe("Omnichannel Contact & Commission Inquiry (Çok Kanallı İletişim & T
       { lang: "KU", dict: kuDict },
     ];
 
+    const requiredKeys = [
+      "badge",
+      "title",
+      "subtitle",
+      "nameLabel",
+      "namePlaceholder",
+      "contactLabel",
+      "contactPlaceholder",
+      "messageLabel",
+      "messagePlaceholder",
+      "submitWhatsApp",
+      "submitEmail",
+      "validationError",
+      "directChannelsHeading",
+    ];
+
     for (const { lang, dict } of dicts) {
-      expect(dict).toHaveProperty("contactForm");
+      expect(dict, `${lang} contactForm eksik`).toHaveProperty("contactForm");
       const cf = (dict as unknown as { contactForm: Record<string, string> }).contactForm;
-      expect(cf.badge, `${lang} badge eksik`).toBeDefined();
-      expect(cf.title, `${lang} title eksik`).toBeDefined();
-      expect(cf.subtitle, `${lang} subtitle eksik`).toBeDefined();
-      expect(cf.nameLabel, `${lang} nameLabel eksik`).toBeDefined();
-      expect(cf.contactLabel, `${lang} contactLabel eksik`).toBeDefined();
-      expect(cf.disciplineLabel, `${lang} disciplineLabel eksik`).toBeDefined();
-      expect(cf.disciplineArchitecture, `${lang} disciplineArchitecture eksik`).toBeDefined();
-      expect(cf.disciplineFullstack, `${lang} disciplineFullstack eksik`).toBeDefined();
-      expect(cf.disciplineAdvisory, `${lang} disciplineAdvisory eksik`).toBeDefined();
-      expect(cf.messageLabel, `${lang} messageLabel eksik`).toBeDefined();
-      expect(cf.submitWhatsApp, `${lang} submitWhatsApp eksik`).toBeDefined();
-      expect(cf.submitEmail, `${lang} submitEmail eksik`).toBeDefined();
-      expect(cf.validationError, `${lang} validationError eksik`).toBeDefined();
-      expect(cf.directChannelsHeading, `${lang} directChannelsHeading eksik`).toBeDefined();
+      for (const key of requiredKeys) {
+        expect(cf[key], `${lang} contactForm.${key} eksik`).toBeDefined();
+        expect(cf[key].length, `${lang} contactForm.${key} boş`).toBeGreaterThan(0);
+      }
+      // Spec 0032 ile kaldırılan anahtarlar
+      expect(cf, `${lang} disciplineLabel kalmamalı`).not.toHaveProperty("disciplineLabel");
+      expect(cf, `${lang} copiedSuccess kalmamalı`).not.toHaveProperty("copiedSuccess");
     }
-  });
-
-  it("CommandPalette içinde WhatsApp, Telegram ve Instagram bağlantıları mevcuttur", () => {
-    const cmdPalettePath = path.resolve(process.cwd(), "src/components/CommandPalette.tsx");
-    const source = fs.readFileSync(cmdPalettePath, "utf-8");
-
-    expect(source).toContain("sys-whatsapp");
-    expect(source).toContain("wa.me/905531675669");
-    expect(source).toContain("sys-telegram");
-    expect(source).toContain("t.me/+905531675669");
-    expect(source).toContain("sys-instagram");
-    expect(source).toContain("instagram.com/_keklikabdullah");
-    expect(source).toContain("keklikabdullah07@gmail.com");
   });
 
   it("İletişim ve form bileşenlerinde yapay zeka klişesi ikonları kesinlikle bulunmaz", () => {
