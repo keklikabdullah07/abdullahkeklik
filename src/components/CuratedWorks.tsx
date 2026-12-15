@@ -130,8 +130,8 @@ export function CuratedWorks() {
                     href={publicRepoUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    title={t.curatedWorks.repoLabel}
-                    aria-label={t.curatedWorks.repoLabel}
+                    title={`${project.title} — ${t.curatedWorks.repoLabel}`}
+                    aria-label={`${project.title} — ${t.curatedWorks.repoLabel}`}
                     className={`w-9 h-9 rounded-full border border-hairline flex items-center justify-center text-ink-muted hover:text-primary hover:border-primary transition-colors ${FOCUS_RING}`}
                   >
                     {project.source === "gitlab" ? (
@@ -147,8 +147,8 @@ export function CuratedWorks() {
                     href={liveUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    title={t.curatedWorks.liveLinkLabel}
-                    aria-label={t.curatedWorks.liveLinkLabel}
+                    title={`${project.title} — ${t.curatedWorks.liveLinkLabel}`}
+                    aria-label={`${project.title} — ${t.curatedWorks.liveLinkLabel}`}
                     className={`w-9 h-9 rounded-full border border-hairline flex items-center justify-center text-ink-muted hover:text-primary hover:border-primary transition-colors ${FOCUS_RING}`}
                   >
                     <ExternalLink className="w-4 h-4" aria-hidden="true" />
@@ -157,8 +157,8 @@ export function CuratedWorks() {
 
                 <Link
                   href={`/works/${project.slug}`}
-                  title={t.curatedWorks.caseStudyTitle}
-                  aria-label={t.curatedWorks.caseStudyTitle}
+                  title={`${project.title} — ${t.curatedWorks.caseStudyTitle}`}
+                  aria-label={`${project.title} — ${t.curatedWorks.caseStudyTitle}`}
                   className={`w-9 h-9 rounded-full border border-hairline flex items-center justify-center text-ink-muted hover:text-primary-contrast hover:bg-primary hover:border-primary transition-colors duration-200 ${FOCUS_RING}`}
                 >
                   <ArrowUpRight className="w-4 h-4" aria-hidden="true" />

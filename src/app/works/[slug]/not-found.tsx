@@ -10,7 +10,7 @@ export default function WorkNotFound() {
           <div className="relative w-16 h-16 rounded-full overflow-hidden border border-hairline/80 shadow-md">
             <Image
               src="/chukar_partridge_luxury_emblem.jpg"
-              alt="Partridge Madalyon Arması"
+              alt="Keklik amblemi"
               fill
               className="object-cover"
               unoptimized
@@ -20,14 +20,11 @@ export default function WorkNotFound() {
 
         <div className="space-y-3">
           <span className="text-xs font-mono text-primary uppercase tracking-widest block">
-            [ HATA 404 — ARŞİVDE BULUNAMADI ]
+            [ HATA 404 ]
           </span>
-          <h1 className="text-3xl font-bold font-sans tracking-tight text-ink">
-            Proje Kaydı Mevcut Değil
-          </h1>
+          <h1 className="text-3xl font-bold font-sans tracking-tight text-ink">Proje bulunamadı</h1>
           <p className="text-sm font-sans text-ink-muted leading-relaxed">
-            İncelemek istediğiniz vaka analizi arşivde yer almıyor veya henüz kamuya açılmamış
-            olabilir.
+            Aradığınız proje bu sitede yer almıyor.
           </p>
         </div>
 
@@ -37,7 +34,7 @@ export default function WorkNotFound() {
             className="inline-flex items-center gap-2 px-6 py-3.5 rounded-md bg-primary hover:bg-primary-hover active:bg-primary-active text-primary-contrast font-mono text-xs uppercase tracking-wider transition-all duration-200"
           >
             <ArrowLeft className="w-4 h-4" />
-            <span>ARŞİVE GERİ DÖN</span>
+            <span>PROJELERE DÖN</span>
           </Link>
         </div>
       </div>

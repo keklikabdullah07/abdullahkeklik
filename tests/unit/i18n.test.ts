@@ -64,50 +64,8 @@ describe("i18n Multilingual Integrity (TR / EN / KU)", () => {
     }
   });
 
-  it("bio namespace uzmanlık, prensip ve kilometre taşı anahtarlarını 3 dilde taşır", () => {
-    const requiredBioKeys = [
-      "sectionBadge",
-      "title1",
-      "title2",
-      "subtitle",
-      "quote",
-      "quoteHighlight",
-      "narrativeP1",
-      "narrativeP2",
-      "narrativeFocus",
-      "expertiseBadge",
-      "expertiseTitle",
-      "discipline1Title",
-      "discipline1Subtitle",
-      "discipline2Title",
-      "discipline2Subtitle",
-      "discipline3Title",
-      "discipline3Subtitle",
-      "discipline4Title",
-      "discipline4Subtitle",
-      "principlesBadge",
-      "principlesTitle",
-      "principle1Title",
-      "principle1Subtitle",
-      "principle1Desc",
-      "principle2Title",
-      "principle2Subtitle",
-      "principle2Desc",
-      "principle3Title",
-      "principle3Subtitle",
-      "principle3Desc",
-      "timelineBadge",
-      "timelineTitle",
-      "milestone1Role",
-      "milestone1Org",
-      "milestone1Desc",
-      "milestone2Role",
-      "milestone2Org",
-      "milestone2Desc",
-      "milestone3Role",
-      "milestone3Org",
-      "milestone3Desc",
-    ];
+  it("bio namespace yalın anahtar setini 3 dilde taşır (Spec 0034)", () => {
+    const requiredBioKeys = ["sectionBadge", "title", "intro", "stackTitle"];
 
     for (const { lang, dict } of dicts) {
       for (const key of requiredBioKeys) {

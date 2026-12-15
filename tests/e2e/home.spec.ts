@@ -49,8 +49,8 @@ test.describe("Partridge — Müşteri Odaklı Ana Sayfa (Spec 0032)", () => {
 
     // AC-8: 4 bölüm görünür ve gerçekten boyutlu (A11y-first: region / contentinfo rolleri)
     const hero = page.getByRole("region", { name: /ABDULLAH/i });
-    const works = page.getByRole("region", { name: /Seçilmiş Projeler/i });
-    const about = page.getByRole("region", { name: /Mühendislik Refleksi/i });
+    const works = page.getByRole("region", { name: /Projeler/i });
+    const about = page.getByRole("region", { name: /Hakkımda/i });
     const contact = page.getByRole("contentinfo");
 
     for (const section of [hero, works, about, contact]) {
@@ -111,7 +111,7 @@ test.describe("Partridge — Müşteri Odaklı Ana Sayfa (Spec 0032)", () => {
   test("/works/[slug] vaka sayfasına gezinme temiz çalışır", async ({ page }) => {
     await page.goto("/");
 
-    const works = page.getByRole("region", { name: /Seçilmiş Projeler/i });
+    const works = page.getByRole("region", { name: /Projeler/i });
     const firstCaseStudy = works.getByRole("link", { name: /Proje detayı/i }).first();
     await expect(firstCaseStudy).toBeVisible();
     const href = await firstCaseStudy.getAttribute("href");
@@ -165,7 +165,7 @@ test.describe("Partridge — Müşteri Odaklı Ana Sayfa (Spec 0032)", () => {
   }) => {
     await page.goto("/");
 
-    const works = page.getByRole("region", { name: /Seçilmiş Projeler/i });
+    const works = page.getByRole("region", { name: /Projeler/i });
     await expect(works).toBeVisible();
 
     // Yalnızca erişilebilir adı olan görseller: dekoratif ikon SVG'leri (role=img, adsız) hariç tutulur.

@@ -47,6 +47,11 @@ test.describe("Partridge — Proje Sayfası (Spec 0034)", () => {
   test("silinen proje (/works/chukar-engine) 404 döndürür", async ({ page }) => {
     const response = await page.goto("/works/chukar-engine");
     expect(response?.status(), "chukar-engine 404 olmalı").toBe(404);
+
+    // 404 yüzeyi: sade başlık, açıklama ve projelere dönüş bağlantısı.
+    await expect(page.getByRole("heading", { level: 1, name: /Proje bulunamadı/i })).toBeVisible();
+    await expect(page.getByText("Aradığınız proje bu sitede yer almıyor.")).toBeVisible();
+    await expect(page.getByRole("link", { name: /PROJELERE DÖN/i })).toBeVisible();
   });
 
   test("geri navigasyon projelere döndürür", async ({ page }) => {
@@ -57,7 +62,7 @@ test.describe("Partridge — Proje Sayfası (Spec 0034)", () => {
     await backLink.click();
 
     await expect(page).toHaveURL(/#curated-works$/);
-    await expect(page.getByRole("region", { name: /Seçilmiş Projeler/i })).toBeVisible();
+    await expect(page.getByRole("region", { name: /Projeler/i })).toBeVisible();
   });
 
   test("galerisi olmayan projede galeri bloğu hiç render edilmez", async ({ page }) => {
@@ -86,7 +91,7 @@ test.describe("Partridge — Proje Sayfası (Spec 0034)", () => {
       /ÖLÇÜLEBİLİR SONUÇLAR/i,
       /TESLİM EDİLENLER/i,
       /ÖNE ÇIKAN METRİK/i,
-      /MÜŞTERİ \/ LAB/i,
+      /MÜŞTERİ/i,
     ]) {
       await expect(page.getByText(heading)).toHaveCount(0);
     }

@@ -83,3 +83,4 @@ _Henüz Drizzle veya ORM şema tablosu tespit edilmedi._
 | `0031-omnichannel-inquiry-form` | Spec 0031 — Çok Kanallı İletişim & Proje Talep Formu (Omnichannel Inquiry Form) | **** |
 | `0032-client-focused-simplification` | Spec 0032 — Müşteri Odaklı Sadeleştirme (Faz 1: Client-Focused Simplification) | **** |
 | `0033-curated-project-previews` | Spec 0033 — Küratörlü Proje Önizlemeleri & Örnek Varlıklar (Faz 2: Curated Project Previews & Sample Assets) | **** |
+| `0034-sade-ve-dogru-icerik` | Spec 0034 — Sade ve Doğru İçerik | **** |

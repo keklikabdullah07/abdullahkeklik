@@ -37,14 +37,18 @@ Site, dayanağı olmayan teknoloji, metrik ve unvan iddiaları taşıyor. Herkes
 - Yeni bağımlılık; main'e birleştirme ve yayına alma.
 
 ## 3. Kabul Kriterleri
-- [ ] AC-1: Vitrinde 5 proje vardır; `/works/chukar-engine` 404 döner.
-- [ ] AC-2: Madde 7'deki ifadeler ve Rust/WASM/Go/Kafka `src/` içinde kullanıcıya görünen metinde veya metadata'da geçmez; bunu bir birim test korur.
-- [ ] AC-3: Hiçbir projede ölçüm, yüzde veya yasal uyumluluk iddiası yoktur.
-- [ ] AC-4: Her proje etiketi ilgili deponun bağımlılıklarında veya dillerinde karşılık bulur.
-- [ ] AC-5: Görselsiz projede yedek çerçeve görünür; kırık görsel veya boş bölüm yoktur.
-- [ ] AC-6: TR/EN/KU anahtar kümeleri eşittir; kullanılmayan anahtarlar üçünden de silinir.
-- [ ] AC-7: `bash scripts/check` ve Playwright testleri geçer; ana sayfa ve bir detay sayfası tarayıcıda görsel olarak doğrulanır.
+- [x] AC-1: Vitrinde 5 proje vardır; `/works/chukar-engine` 404 döner.
+- [x] AC-2: Madde 7'deki ifadeler ve Rust/WASM/Go/Kafka `src/` içinde kullanıcıya görünen metinde veya metadata'da geçmez; bunu bir birim test korur.
+- [x] AC-3: Hiçbir projede ölçüm, yüzde veya yasal uyumluluk iddiası yoktur.
+- [x] AC-4: Her proje etiketi ilgili deponun bağımlılıklarında veya dillerinde karşılık bulur.
+- [x] AC-5: Görselsiz projede yedek çerçeve görünür; kırık görsel veya boş bölüm yoktur.
+- [x] AC-6: TR/EN/KU anahtar kümeleri eşittir; kullanılmayan anahtarlar üçünden de silinir.
+- [x] AC-7: `bash scripts/check` ve Playwright testleri geçer; ana sayfa ve bir detay sayfası tarayıcıda görsel olarak doğrulanır.
 
 ## 4. Onayda Doğrulanacaklar
 - Teknoloji listesinde olup kullanıcının anlatamayacağı bir madde varsa çıkarılır.
 - Kürtçe metinler kullanıcı tarafından okunmalıdır.
+
+## 5. Uygulama Notu (2026-12-15)
+- Bağımsız inceleme sonrası kapsama eklendi: eski iddiaları veya eski site hâlini gösteren 10 kullanılmayan `public/` görseli silindi, 404 metni sadeleştirildi, koruma testi tüm `src/` klasörüne genişletildi.
+- Açık kalan: Kürtçe metinlerin ve teknoloji listesinin kullanıcı tarafından okunması; mevcut kontrast sorunları (dil seçici, form başlığı, kehribar etiketler); proje metinlerinin EN/KU çevirisi.

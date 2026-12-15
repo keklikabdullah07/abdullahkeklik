@@ -155,7 +155,7 @@ export default async function ProjectDetailPage({ params }: PageProps) {
             {project.client && (
               <div className="border-b border-hairline pb-4">
                 <span className="text-[10px] font-mono text-ink-muted uppercase tracking-widest">
-                  MÜŞTERİ / LAB
+                  MÜŞTERİ
                 </span>
                 <p className="text-sm font-sans font-medium text-ink mt-1">{project.client}</p>
               </div>
@@ -175,7 +175,7 @@ export default async function ProjectDetailPage({ params }: PageProps) {
                 {project.discipline && (
                   <div>
                     <span className="text-[10px] font-mono text-ink-muted uppercase tracking-widest">
-                      DİSİPLİN
+                      TÜR
                     </span>
                     <p className="text-sm font-sans font-medium text-amber mt-1">
                       {project.discipline}
