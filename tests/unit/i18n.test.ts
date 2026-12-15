@@ -188,7 +188,7 @@ describe("i18n Multilingual Integrity (TR / EN / KU)", () => {
 
   it("kurdish (Kurmanci) dictionary should contain authentic Hawar terms", () => {
     expect(kuDict.header.contact).toBe("TÊKILÎ");
-    expect(kuDict.curatedWorks.tabAll).toBe("HEMÛ");
+    expect(kuDict.curatedWorks.caseStudyTitle).toBe("Hûrgiliyên projeyê");
     expect(kuDict.contact.sendEmail).toBe("E-POSTA BIŞÎNIN");
   });
 });

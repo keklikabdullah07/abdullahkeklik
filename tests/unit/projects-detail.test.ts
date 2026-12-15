@@ -17,18 +17,16 @@ describe("Projects Detail & Case Study", () => {
     expect(params.map((p) => p.slug)).toEqual(initialProjects.map((p) => p.slug));
   });
 
-  it("her proje vaka analizi (Case Study) alanlarına eksiksiz sahiptir", () => {
+  it("hiçbir proje doğrulanmamış iddia alanı taşımaz", () => {
     for (const project of initialProjects) {
       expect(project.slug).toBeDefined();
       expect(project.slug.length).toBeGreaterThan(0);
-      expect(project.challenge).toBeDefined();
-      expect(project.challenge?.length).toBeGreaterThan(20);
-      expect(project.solution).toBeDefined();
-      expect(project.solution?.length).toBeGreaterThan(20);
-      expect(project.impact).toBeDefined();
-      expect(project.impact?.length).toBeGreaterThanOrEqual(3);
-      expect(project.deliverables).toBeDefined();
-      expect(project.deliverables?.length).toBeGreaterThanOrEqual(2);
+
+      // Bu alanlar şemadan kaldırıldı; veride de bulunmamalıdır.
+      const record = project as unknown as Record<string, unknown>;
+      for (const field of ["highlightMetric", "challenge", "solution", "impact", "deliverables"]) {
+        expect(record[field], `${project.slug} ${field} olmamalı`).toBeUndefined();
+      }
     }
   });
 
@@ -53,8 +51,8 @@ describe("Projects Detail & Case Study", () => {
   });
 
   it("galeri görsellerinin tamamı public/ altında mevcuttur ve anlamlı alt metin taşır", () => {
+    // Galeri isteğe bağlıdır; tanımlı her görsel diskte var olmalı ve alt metin taşımalıdır.
     const withGallery = initialProjects.filter((p) => (p.gallery?.length ?? 0) > 0);
-    expect(withGallery.length, "en az bir galeri örneği olmalı").toBeGreaterThan(0);
 
     for (const project of withGallery) {
       for (const item of project.gallery ?? []) {

@@ -20,9 +20,6 @@ export interface TranslationDictionary {
     sectionBadge: string;
     title: string;
     subtitle: string;
-    tabAll: string;
-    tabSystems: string;
-    tabWeb: string;
     caseStudyTitle: string;
     repoLabel: string;
     sourceGithub: string;

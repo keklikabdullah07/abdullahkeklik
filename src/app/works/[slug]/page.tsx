@@ -8,14 +8,7 @@ import {
   getProjectGallery,
   getPublicRepoUrl,
 } from "@/services/projectService";
-import {
-  ArrowLeft,
-  ArrowUpRight,
-  CheckCircle2,
-  ExternalLink,
-  GitBranch,
-  Github,
-} from "lucide-react";
+import { ArrowLeft, ArrowUpRight, ExternalLink, GitBranch, Github } from "lucide-react";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -40,11 +33,11 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   if (!project) {
     return {
       title: "Proje Bulunamadı",
-      description: "Aradığınız vaka analizi bulunamadı.",
+      description: "Aradığınız proje bulunamadı.",
     };
   }
 
-  const title = `${project.title} — Vaka Analizi`;
+  const title = `${project.title} — Proje`;
   const description = project.tagline || project.description;
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://abdullahkeklik.dev";
   const projectUrl = `${siteUrl}/works/${project.slug}`;
@@ -106,12 +99,12 @@ export default async function ProjectDetailPage({ params }: PageProps) {
             className="inline-flex items-center gap-3 text-xs font-mono uppercase tracking-widest text-ink-muted hover:text-primary transition-colors py-2"
           >
             <ArrowLeft className="w-4 h-4" />
-            <span>ARŞİVE GERİ DÖN</span>
+            <span>PROJELERE DÖN</span>
           </Link>
 
           <div className="flex items-center gap-6">
             <span className="hidden sm:inline text-xs font-mono text-ink-muted uppercase">
-              URFA 37°09&apos;N · PROJE [{projectNumber}/{totalProjects}]
+              PROJE [{projectNumber}/{totalProjects}]
             </span>
             <Link
               href="/"
@@ -136,7 +129,7 @@ export default async function ProjectDetailPage({ params }: PageProps) {
       {/* Proje Başlık ve Hero Alanı */}
       <section className="max-w-7xl mx-auto px-6 md:px-12 pt-16 md:pt-24 pb-12 border-b border-hairline">
         <div className="flex flex-wrap items-center gap-3 text-xs font-mono text-ink-muted uppercase tracking-widest mb-4">
-          <span>VAKA ANALİZİ · ARCHIVE [{projectNumber}]</span>
+          <span>PROJE [{projectNumber}]</span>
           <ProjectSourceBadge source={project.source} />
         </div>
 
@@ -148,54 +141,47 @@ export default async function ProjectDetailPage({ params }: PageProps) {
           {project.tagline}
         </p>
 
-        {/* Hero önizleme çerçevesi (16:10) — görsel kanıt, vaka analizinden önce */}
+        {/* Hero önizleme çerçevesi (16:10) */}
         <div className="mt-10 max-w-4xl">
           <ProjectPreview project={project} variant="hero" priority />
         </div>
       </section>
 
-      {/* 2 Kolonlu Asimetrik Editoryal Vaka Düzeni */}
+      {/* 2 Kolonlu Asimetrik Editoryal Düzen */}
       <div className="max-w-7xl mx-auto px-6 md:px-12 py-16 md:py-24 grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
         {/* Sol Kolon: Künye Tablosu & Butonlar (Sticky) */}
         <aside className="lg:col-span-4 lg:sticky lg:top-28 space-y-8">
           <div className="rounded-xl bg-surface border border-hairline p-6 md:p-8 space-y-6">
-            <div className="border-b border-hairline pb-4">
-              <span className="text-[10px] font-mono text-ink-muted uppercase tracking-widest">
-                MÜŞTERİ / LAB
-              </span>
-              <p className="text-sm font-sans font-medium text-ink mt-1">
-                {project.client || "Bağımsız Laboratuvar"}
-              </p>
-            </div>
-
-            <div className="border-b border-hairline pb-4 flex justify-between items-center">
-              <div>
-                <span className="text-[10px] font-mono text-ink-muted uppercase tracking-widest">
-                  YIL
-                </span>
-                <p className="text-sm font-sans font-medium text-ink mt-1">
-                  {project.year || "2026"}
-                </p>
-              </div>
-
-              <div>
-                <span className="text-[10px] font-mono text-ink-muted uppercase tracking-widest">
-                  DİSİPLİN
-                </span>
-                <p className="text-sm font-sans font-medium text-amber mt-1">
-                  {project.discipline || "Creative Tech"}
-                </p>
-              </div>
-            </div>
-
-            {project.highlightMetric && (
+            {project.client && (
               <div className="border-b border-hairline pb-4">
                 <span className="text-[10px] font-mono text-ink-muted uppercase tracking-widest">
-                  ÖNE ÇIKAN METRİK
+                  MÜŞTERİ / LAB
                 </span>
-                <div className="inline-flex items-center gap-2 mt-1.5 px-3 py-1.5 rounded bg-surface border border-hairline text-xs font-mono text-ink-muted">
-                  <span>{project.highlightMetric}</span>
-                </div>
+                <p className="text-sm font-sans font-medium text-ink mt-1">{project.client}</p>
+              </div>
+            )}
+
+            {(project.year || project.discipline) && (
+              <div className="border-b border-hairline pb-4 flex justify-between items-center">
+                {project.year && (
+                  <div>
+                    <span className="text-[10px] font-mono text-ink-muted uppercase tracking-widest">
+                      YIL
+                    </span>
+                    <p className="text-sm font-sans font-medium text-ink mt-1">{project.year}</p>
+                  </div>
+                )}
+
+                {project.discipline && (
+                  <div>
+                    <span className="text-[10px] font-mono text-ink-muted uppercase tracking-widest">
+                      DİSİPLİN
+                    </span>
+                    <p className="text-sm font-sans font-medium text-amber mt-1">
+                      {project.discipline}
+                    </p>
+                  </div>
+                )}
               </div>
             )}
 
@@ -262,79 +248,6 @@ export default async function ProjectDetailPage({ params }: PageProps) {
 
           {/* Galeri — yalnızca tanımlıysa render edilir */}
           <ProjectGallery items={galleryItems} />
-
-          {/* 02: Mimari Meydan Okuma */}
-          {project.challenge && (
-            <section className="space-y-4 border-t border-hairline pt-12">
-              <span className="text-xs font-mono text-amber uppercase tracking-widest">
-                [ 02 — MİMARİ MEYDAN OKUMA ]
-              </span>
-              <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-ink font-sans">
-                Karşılaşılan Teknik Engel &amp; Limitler
-              </h2>
-              <p className="text-base sm:text-lg text-ink-body font-sans leading-relaxed">
-                {project.challenge}
-              </p>
-            </section>
-          )}
-
-          {/* 03: Mühendislik Çözümü */}
-          {project.solution && (
-            <section className="space-y-4 border-t border-hairline pt-12">
-              <span className="text-xs font-mono text-primary uppercase tracking-widest">
-                [ 03 — MÜHENDİSLİK ÇÖZÜMÜ ]
-              </span>
-              <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-ink font-sans">
-                Uygulanan Sistem Tasarımı ve Mimari
-              </h2>
-              <p className="text-base sm:text-lg text-ink-body font-sans leading-relaxed">
-                {project.solution}
-              </p>
-            </section>
-          )}
-
-          {/* 04: Ölçülebilir Çıktılar */}
-          {project.impact && project.impact.length > 0 && (
-            <section className="space-y-6 border-t border-hairline pt-12">
-              <span className="text-xs font-mono text-amber uppercase tracking-widest">
-                [ 04 — ÖLÇÜLEBİLİR SONUÇLAR ]
-              </span>
-              <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-ink font-sans">
-                Elde Edilen Performans &amp; Etki Çıktıları
-              </h2>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                {project.impact.map((item, idx) => (
-                  <div
-                    key={item}
-                    className="p-5 rounded-lg bg-surface border border-hairline flex items-start gap-3"
-                  >
-                    <CheckCircle2 className="w-5 h-5 text-primary shrink-0 mt-0.5" />
-                    <p className="text-sm text-ink-body leading-relaxed">{item}</p>
-                  </div>
-                ))}
-              </div>
-            </section>
-          )}
-
-          {/* 05: Teslim Edilen Çıktılar */}
-          {project.deliverables && project.deliverables.length > 0 && (
-            <section className="space-y-6 border-t border-hairline pt-12">
-              <span className="text-xs font-mono text-ink-muted uppercase tracking-widest">
-                [ 05 — TESLİM EDİLENLER ]
-              </span>
-              <div className="border border-hairline rounded-lg divide-y divide-hairline bg-surface/50">
-                {project.deliverables.map((item, idx) => (
-                  <div
-                    key={item}
-                    className="p-4 flex items-center justify-between text-xs font-mono"
-                  >
-                    <span className="text-ink font-medium">{item}</span>
-                    <span className="text-ink-muted">DELIVERABLE [0{idx + 1}]</span>
-                  </div>
-                ))}
-              </div>
-            </section>
-          )}
         </article>
       </div>
 
@@ -348,13 +261,13 @@ export default async function ProjectDetailPage({ params }: PageProps) {
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6">
               <div>
                 <span className="text-xs font-mono text-primary uppercase tracking-widest block mb-2">
-                  SIRADAKİ ARŞİV PROJESİ [{nextProjectNumber}/{totalProjects}] →
+                  SIRADAKİ PROJE [{nextProjectNumber}/{totalProjects}] →
                 </span>
                 <h3 className="text-2xl sm:text-4xl md:text-5xl font-bold tracking-tight text-ink group-hover:text-primary transition-colors font-sans">
                   {nextProject.title}
                 </h3>
                 <p className="text-sm font-sans text-ink-muted mt-2">
-                  {nextProject.client} · {nextProject.discipline}
+                  {[nextProject.client, nextProject.discipline].filter(Boolean).join(" · ")}
                 </p>
               </div>
 

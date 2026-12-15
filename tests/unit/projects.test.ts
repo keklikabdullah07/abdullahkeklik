@@ -57,7 +57,7 @@ describe("Vitrin Projeleri Veri Bütünlüğü ve Küratörlü Kaynak Sözleşme
       // Canlı vitrin yalnızca gerçekten var olan, doğrulanmış kayıtları taşır.
       expect(project.source, `${project.slug} kaynağı`).toBe("github");
       expect(project.gitlabUrl, `${project.slug} gitlabUrl olmamalı`).toBeUndefined();
-      expect(project.client, `${project.slug} NDA iddiası taşımamalı`).not.toMatch(/NDA/i);
+      expect(project.client ?? "", `${project.slug} NDA iddiası taşımamalı`).not.toMatch(/NDA/i);
     }
   });
 
@@ -109,17 +109,17 @@ describe("Vitrin Projeleri Veri Bütünlüğü ve Küratörlü Kaynak Sözleşme
       expect(project.tagline).toBeTruthy();
       expect(project.description).toBeTruthy();
       expect(project.tags.length).toBeGreaterThan(0);
-      expect(project.client).toBeTruthy();
       expect(project.discipline).toBeTruthy();
     }
   });
 
-  it("her önizleme görseli /projects/ ile başlar ve public/ altında gerçekten mevcuttur", () => {
+  it("tanımlı her önizleme görseli /projects/ ile başlar ve public/ altında gerçekten mevcuttur", () => {
     for (const project of initialProjects) {
       const preview = project.previewImage;
-      expect(preview, `${project.slug} previewImage`).toBeDefined();
+      // Önizleme görseli isteğe bağlıdır; tanımlıysa yolu ve dosyası doğrulanır.
+      if (!preview) continue;
       expect(preview, `${project.slug} previewImage yolu`).toMatch(/^\/projects\//);
-      expect(publicPathExists(preview as string), `${preview} diskte yok`).toBe(true);
+      expect(publicPathExists(preview), `${preview} diskte yok`).toBe(true);
     }
   });
 

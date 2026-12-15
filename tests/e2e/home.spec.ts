@@ -112,7 +112,7 @@ test.describe("Partridge — Müşteri Odaklı Ana Sayfa (Spec 0032)", () => {
     await page.goto("/");
 
     const works = page.getByRole("region", { name: /Seçilmiş Projeler/i });
-    const firstCaseStudy = works.getByRole("link", { name: /Detaylı Vaka İncelemesi/i }).first();
+    const firstCaseStudy = works.getByRole("link", { name: /Proje detayı/i }).first();
     await expect(firstCaseStudy).toBeVisible();
     const href = await firstCaseStudy.getAttribute("href");
     expect(href).toMatch(/^\/works\/.+/);
@@ -120,7 +120,7 @@ test.describe("Partridge — Müşteri Odaklı Ana Sayfa (Spec 0032)", () => {
     await firstCaseStudy.click();
     await expect(page).toHaveURL(new RegExp(`${href}$`));
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-    await expect(page.getByRole("link", { name: /ARŞİVE GERİ DÖN/i })).toBeVisible();
+    await expect(page.getByRole("link", { name: /PROJELERE DÖN/i })).toBeVisible();
   });
 
   test("mobil görünümde menü düğmesi ARIA sözleşmesi, Escape odak iadesi ve md üstü kapanma", async ({
@@ -160,7 +160,7 @@ test.describe("Partridge — Müşteri Odaklı Ana Sayfa (Spec 0032)", () => {
     await expect(page.locator("#mobile-nav")).toBeHidden();
   });
 
-  test("küratörlü vitrin önizleme görselleri gerçekten yüklenir ve kaynak rozetleri görünür", async ({
+  test("küratörlü vitrin önizleme yüzeyleri görünür, boyutlu ve erişilebilir ad taşır", async ({
     page,
   }) => {
     await page.goto("/");
@@ -178,20 +178,15 @@ test.describe("Partridge — Müşteri Odaklı Ana Sayfa (Spec 0032)", () => {
       await preview.scrollIntoViewIfNeeded();
       await expect(preview).toBeVisible();
 
-      const alt = await preview.getAttribute("alt");
-      expect((alt ?? "").trim().length, `önizleme #${i} alt metni`).toBeGreaterThan(0);
+      // Görsel yoksa ProjectPreview tipografik geri dönüş yüzeyi çizer:
+      // <div role="img" aria-label="…"> — kırık görsel ikonu asla görünmez.
+      const label = await preview.getAttribute("aria-label");
+      expect((label ?? "").trim().length, `önizleme #${i} erişilebilir adı`).toBeGreaterThan(0);
 
       const box = await preview.boundingBox();
       expect(box, `önizleme #${i} boundingBox`).not.toBeNull();
       expect(box?.width ?? 0).toBeGreaterThan(0);
       expect(box?.height ?? 0).toBeGreaterThan(0);
-
-      await expect
-        .poll(() => preview.evaluate((el) => (el as HTMLImageElement).naturalWidth), {
-          timeout: 15000,
-          message: `önizleme #${i} yüklenmedi`,
-        })
-        .toBeGreaterThan(0);
     }
 
     // Kaynak rozetleri — canlı vitrin yalnızca doğrulanmış GitHub depoları taşır;

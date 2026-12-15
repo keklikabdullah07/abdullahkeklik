@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
-test.describe("Partridge — Vaka Sayfası Küratörlü Önizleme & Galeri (Spec 0033)", () => {
-  test("hero önizlemesi ve galeri görselleri 404/konsol hatası olmadan yüklenir", async ({
+test.describe("Partridge — Proje Sayfası (Spec 0034)", () => {
+  test("proje sayfası geri dönüş önizlemesiyle açılır ve konsol/4xx hatası üretmez", async ({
     page,
   }) => {
     const consoleErrors: string[] = [];
@@ -20,68 +20,39 @@ test.describe("Partridge — Vaka Sayfası Küratörlü Önizleme & Galeri (Spec
       }
     });
 
-    await page.goto("/works/chukar-engine");
+    await page.goto("/works/kidscare");
 
-    await expect(page.getByRole("heading", { level: 1 })).toContainText("Chukar");
+    await expect(page.getByRole("heading", { level: 1 })).toContainText("KidsCare");
 
-    // Hero önizleme (16:10, eager)
-    const heroPreview = page.locator('img[src="/projects/chukar-engine-preview.svg"]');
+    // Hero önizleme: görsel tanımlı olmadığı için tipografik geri dönüş yüzeyi.
+    const heroPreview = page.getByRole("img", { name: /KidsCare/i }).first();
     await expect(heroPreview).toBeVisible();
-    await expect(heroPreview).toHaveAttribute("alt", /Chukar/);
+
+    const label = await heroPreview.getAttribute("aria-label");
+    expect((label ?? "").trim().length, "hero önizlemesi erişilebilir adı").toBeGreaterThan(0);
 
     const heroBox = await heroPreview.boundingBox();
     expect(heroBox, "hero boundingBox null olmamalı").not.toBeNull();
     expect(heroBox?.width ?? 0).toBeGreaterThan(0);
     expect(heroBox?.height ?? 0).toBeGreaterThan(0);
 
-    await expect
-      .poll(() => heroPreview.evaluate((el) => (el as HTMLImageElement).naturalWidth), {
-        timeout: 15000,
-        message: "hero önizlemesi yüklenmedi",
-      })
-      .toBeGreaterThan(0);
-
     // Kaynak rozeti
     await expect(page.getByText("GitHub").first()).toBeVisible();
-
-    // Galeri bölümü
-    const gallery = page.getByRole("region", { name: /Ekran Görüntüleri/i });
-    await expect(gallery).toBeVisible();
-    await gallery.scrollIntoViewIfNeeded();
-
-    const galleryImages = gallery.getByRole("img");
-    const galleryCount = await galleryImages.count();
-    expect(galleryCount, "örnek galeri en az 2 görsel taşımalı").toBeGreaterThanOrEqual(2);
-
-    for (let i = 0; i < galleryCount; i++) {
-      const image = galleryImages.nth(i);
-      await image.scrollIntoViewIfNeeded();
-      await expect(image).toBeVisible();
-
-      const alt = await image.getAttribute("alt");
-      expect((alt ?? "").trim().length, `galeri #${i} alt metni`).toBeGreaterThan(0);
-
-      const box = await image.boundingBox();
-      expect(box?.width ?? 0).toBeGreaterThan(0);
-      expect(box?.height ?? 0).toBeGreaterThan(0);
-
-      await expect
-        .poll(() => image.evaluate((el) => (el as HTMLImageElement).naturalWidth), {
-          timeout: 15000,
-          message: `galeri görseli #${i} yüklenmedi`,
-        })
-        .toBeGreaterThan(0);
-    }
 
     expect(badResponses, `4xx/5xx yanıtlar: ${badResponses.join(" | ")}`).toEqual([]);
     expect(consoleErrors, `Konsol hataları: ${consoleErrors.join(" | ")}`).toEqual([]);
     expect(pageErrors, `Sayfa hataları: ${pageErrors.join(" | ")}`).toEqual([]);
   });
 
-  test("geri navigasyon arşive döndürür", async ({ page }) => {
-    await page.goto("/works/chukar-engine");
+  test("silinen proje (/works/chukar-engine) 404 döndürür", async ({ page }) => {
+    const response = await page.goto("/works/chukar-engine");
+    expect(response?.status(), "chukar-engine 404 olmalı").toBe(404);
+  });
 
-    const backLink = page.getByRole("link", { name: /ARŞİVE GERİ DÖN/i });
+  test("geri navigasyon projelere döndürür", async ({ page }) => {
+    await page.goto("/works/kidscare");
+
+    const backLink = page.getByRole("link", { name: /PROJELERE DÖN/i });
     await expect(backLink).toBeVisible();
     await backLink.click();
 
@@ -95,13 +66,37 @@ test.describe("Partridge — Vaka Sayfası Küratörlü Önizleme & Galeri (Spec
     await expect(page.getByRole("heading", { level: 1 })).toContainText("BloodSeal");
     await expect(page.getByRole("region", { name: /Ekran Görüntüleri/i })).toHaveCount(0);
 
-    // Önizleme yine de yüklenmiş olmalı
-    const preview = page.locator('img[src="/projects/bloodseal-preview.svg"]');
+    // Önizleme yüzeyi yine de görünür ve boyutlu olmalı
+    const preview = page.getByRole("img", { name: /BloodSeal/i }).first();
     await expect(preview).toBeVisible();
-    await expect
-      .poll(() => preview.evaluate((el) => (el as HTMLImageElement).naturalWidth), {
-        timeout: 15000,
-      })
-      .toBeGreaterThan(0);
+    const box = await preview.boundingBox();
+    expect(box?.width ?? 0).toBeGreaterThan(0);
+    expect(box?.height ?? 0).toBeGreaterThan(0);
+  });
+
+  test("detay sayfasında iddia bölümü ve boş bölüm bulunmaz", async ({ page }) => {
+    await page.goto("/works/moi-special");
+
+    await expect(page.getByRole("heading", { level: 1 })).toContainText("Moi Special");
+
+    // Kaldırılan iddia bölümleri ve müşteri bloğu render edilmemeli
+    for (const heading of [
+      /MİMARİ MEYDAN OKUMA/i,
+      /MÜHENDİSLİK ÇÖZÜMÜ/i,
+      /ÖLÇÜLEBİLİR SONUÇLAR/i,
+      /TESLİM EDİLENLER/i,
+      /ÖNE ÇIKAN METRİK/i,
+      /MÜŞTERİ \/ LAB/i,
+    ]) {
+      await expect(page.getByText(heading)).toHaveCount(0);
+    }
+
+    // Hiçbir <section> boş kalmamalı
+    const emptySections = await page.evaluate(() =>
+      Array.from(document.querySelectorAll("main section"))
+        .filter((section) => (section.textContent ?? "").trim().length === 0)
+        .map((section) => section.className),
+    );
+    expect(emptySections, `boş bölümler: ${emptySections.join(" | ")}`).toEqual([]);
   });
 });
