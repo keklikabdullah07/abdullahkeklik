@@ -149,4 +149,38 @@ describe("i18n Multilingual Integrity (TR / EN / KU)", () => {
     expect(kuDict.curatedWorks.caseStudyTitle).toBe("Hûrgiliyên projeyê");
     expect(kuDict.contact.sendEmail).toBe("E-POSTA BIŞÎNIN");
   });
+
+  it("projectDetail anahtarları üç dilde eşit ve boş değildir (Spec 0036)", () => {
+    const trKeys = Object.keys(trDict.projectDetail).sort();
+    expect(trKeys.length, "projectDetail anahtar sayısı").toBeGreaterThan(0);
+    expect(Object.keys(enDict.projectDetail).sort(), "EN anahtar farkı").toEqual(trKeys);
+    expect(Object.keys(kuDict.projectDetail).sort(), "KU anahtar farkı").toEqual(trKeys);
+
+    for (const { lang, dict } of dicts) {
+      for (const key of trKeys) {
+        const value = (dict.projectDetail as Record<string, string>)[key];
+        expect(value, `${lang} projectDetail.${key} eksik`).toBeDefined();
+        expect(value.trim().length, `${lang} projectDetail.${key} boş`).toBeGreaterThan(0);
+      }
+    }
+  });
+
+  it("projectDetail Türkçe değerleri detay sayfasının mevcut metinleriyle aynıdır (Spec 0036)", () => {
+    expect(trDict.projectDetail).toEqual({
+      back: "PROJELERE DÖN",
+      project: "PROJE",
+      homeLabel: "Ana sayfaya dön",
+      client: "MÜŞTERİ",
+      year: "YIL",
+      type: "TÜR",
+      technologies: "KULLANILAN TEKNOLOJİLER",
+      visitSite: "SİTEYE GİT",
+      sourceCode: "KAYNAK KODLARI İNCELE",
+      overview: "GENEL BAKIŞ",
+      next: "SIRADAKİ PROJE",
+      notFoundBadge: "HATA 404",
+      notFoundTitle: "Proje bulunamadı",
+      notFoundText: "Aradığınız proje bu sitede yer almıyor.",
+    });
+  });
 });

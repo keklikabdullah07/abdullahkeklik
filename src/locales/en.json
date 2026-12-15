@@ -9,8 +9,8 @@
     "menuClose": "Close menu"
   },
   "hero": {
-    "quote": "I build websites and applications.",
-    "description": "I make clear, easy-to-use products, from the interface to the server. You can see my projects below.",
+    "quote": "I build web and mobile applications for organisations.",
+    "description": "I make admin panels and mobile apps for special education centres and nurseries. You can see my projects below.",
     "exploreCta": "VIEW PROJECTS",
     "contactCta": "GET IN TOUCH"
   },
@@ -69,5 +69,21 @@
     "emailSubjectPrefix": "Contact Request",
     "emailBodyTitle": "PARTRIDGE CONTACT FORM",
     "emailSentDateLabel": "Sent on"
+  },
+  "projectDetail": {
+    "back": "BACK TO PROJECTS",
+    "project": "PROJECT",
+    "homeLabel": "Back to home page",
+    "client": "CLIENT",
+    "year": "YEAR",
+    "type": "TYPE",
+    "technologies": "TECHNOLOGIES USED",
+    "visitSite": "VISIT WEBSITE",
+    "sourceCode": "VIEW SOURCE CODE",
+    "overview": "OVERVIEW",
+    "next": "NEXT PROJECT",
+    "notFoundBadge": "ERROR 404",
+    "notFoundTitle": "Project not found",
+    "notFoundText": "The project you are looking for is not on this site."
   }
 }

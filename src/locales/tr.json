@@ -9,8 +9,8 @@
     "menuClose": "Menüyü kapat"
   },
   "hero": {
-    "quote": "Web siteleri ve uygulamalar geliştiriyorum.",
-    "description": "Arayüzden sunucuya kadar, kullanımı kolay ve anlaşılır ürünler hazırlıyorum. Yaptığım projeleri aşağıda görebilirsiniz.",
+    "quote": "Kurumlar için web ve mobil uygulamalar geliştiriyorum.",
+    "description": "Özel eğitim merkezleri ve kreşler için yönetim panelleri ve mobil uygulamalar yapıyorum. Projelerimi aşağıda görebilirsiniz.",
     "exploreCta": "PROJELERİ GÖR",
     "contactCta": "İLETİŞİM"
   },
@@ -69,5 +69,21 @@
     "emailSubjectPrefix": "İletişim Talebi",
     "emailBodyTitle": "PARTRIDGE İLETİŞİM FORMU",
     "emailSentDateLabel": "Gönderim Tarihi"
+  },
+  "projectDetail": {
+    "back": "PROJELERE DÖN",
+    "project": "PROJE",
+    "homeLabel": "Ana sayfaya dön",
+    "client": "MÜŞTERİ",
+    "year": "YIL",
+    "type": "TÜR",
+    "technologies": "KULLANILAN TEKNOLOJİLER",
+    "visitSite": "SİTEYE GİT",
+    "sourceCode": "KAYNAK KODLARI İNCELE",
+    "overview": "GENEL BAKIŞ",
+    "next": "SIRADAKİ PROJE",
+    "notFoundBadge": "HATA 404",
+    "notFoundTitle": "Proje bulunamadı",
+    "notFoundText": "Aradığınız proje bu sitede yer almıyor."
   }
 }

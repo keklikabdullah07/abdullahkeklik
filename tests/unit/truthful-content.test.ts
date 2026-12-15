@@ -378,4 +378,28 @@ describe("Spec 0034 — sade ve doğru içerik (abartılı iddia taraması)", ()
     expect(stillPresent, `hâlâ mevcut: ${stillPresent.join(", ")}`).toEqual([]);
     expect(DELETED_PUBLIC_FILES.length).toBe(10);
   });
+
+  it("proje verisi taraması iç içe (üç dilli) metinleri de kapsar (Spec 0036)", () => {
+    // Üç dilli alanlar iç içe nesnedir; tarama her dildeki metni ayrı ayrı görmelidir.
+    for (const trail of [
+      "initialProjects[0].tagline.tr ::",
+      "initialProjects[0].tagline.en ::",
+      "initialProjects[0].tagline.ku ::",
+      "initialProjects[0].description.en ::",
+      "initialProjects[0].discipline.ku ::",
+    ]) {
+      expect(
+        projectValues.some((entry) => entry.startsWith(trail)),
+        `${trail} taramada bulunmalı`,
+      ).toBe(true);
+    }
+
+    // Öz-test: iç içe bir ihlal taramada gerçekten yakalanır.
+    const nested: string[] = [];
+    collectStrings({ tagline: { en: "Rust ile yazıldı" } }, "ornek", nested);
+    const rustRule = RULES.find((rule) => rule.label === "Rust");
+    expect(rustRule).toBeDefined();
+    if (!rustRule) return;
+    expect(nested.some((entry) => violates(entry, rustRule))).toBe(true);
+  });
 });

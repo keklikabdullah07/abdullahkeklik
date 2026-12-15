@@ -14,6 +14,7 @@ describe("Senior Full-Stack Refactor & Yellow Dot Purge (SPEC-0025 + Spec 0032)"
       "src/components/GrandFinaleContact.tsx",
       "src/components/Header.tsx",
       "src/app/works/[slug]/page.tsx",
+      "src/components/ProjectDetailView.tsx",
     ];
 
     for (const relPath of componentsToCheck) {
@@ -51,17 +52,17 @@ describe("Senior Full-Stack Refactor & Yellow Dot Purge (SPEC-0025 + Spec 0032)"
   it("Dil dosyaları (TR, EN, KU) sade ve doğru full-stack konumlanmasına sahip olmalıdır (Spec 0034)", () => {
     // TR
     expect(tr.header.discipline).toBe("FULL-STACK GELİŞTİRİCİ");
-    expect(tr.hero.quote).toBe("Web siteleri ve uygulamalar geliştiriyorum.");
+    expect(tr.hero.quote).toBe("Kurumlar için web ve mobil uygulamalar geliştiriyorum.");
     expect(tr.bio.title).toBe("Hakkımda");
 
     // EN
     expect(en.header.discipline).toBe("FULL-STACK DEVELOPER");
-    expect(en.hero.quote).toBe("I build websites and applications.");
+    expect(en.hero.quote).toBe("I build web and mobile applications for organisations.");
     expect(en.bio.title).toBe("About me");
 
     // KU (Kurmanci)
     expect(ku.header.discipline).toBe("PÊŞDEBIRÊ FULL-STACK");
-    expect(ku.hero.quote).toBe("Ez malper û sepanan pêş dixim.");
+    expect(ku.hero.quote).toBe("Ez ji bo saziyan sepanên web û mobîl pêş dixim.");
     expect(ku.bio.title).toBe("Derbarê min");
   });
 

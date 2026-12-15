@@ -304,7 +304,8 @@ test.describe("Partridge — Müşteri Odaklı Ana Sayfa (Spec 0032)", () => {
     await expect(works.getByText("Özel proje").first()).toBeVisible();
     await expect(works.getByText("GitHub")).toHaveCount(0);
     await expect(works.getByText("GitLab")).toHaveCount(0);
-    await expect(works.getByText(/NDA/i)).toHaveCount(0);
+    // Kelime sınırı: "tarafından" gibi Türkçe kelimelerin içindeki "nda" alt dizisi eşleşmemeli.
+    await expect(works.getByText(/\bNDA\b/i)).toHaveCount(0);
 
     // Her proje kendi tanıtım sitesine bağlanır.
     const liveLinks = works.getByRole("link", { name: /Siteyi aç/i });

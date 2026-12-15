@@ -15,7 +15,7 @@ const FOCUS_RING =
 const MAX_VISIBLE_TAGS = 5;
 
 export function CuratedWorks() {
-  const { t } = useI18n();
+  const { locale, t } = useI18n();
   const shouldReduceMotion = useReducedMotion();
 
   const projects = getAllProjects();
@@ -97,7 +97,7 @@ export function CuratedWorks() {
                     </div>
 
                     <div className="text-xs font-mono text-ink-muted mt-1.5">
-                      <span className="text-ink-body font-sans">{project.tagline}</span>
+                      <span className="text-ink-body font-sans">{project.tagline[locale]}</span>
                     </div>
 
                     <ul
@@ -121,7 +121,7 @@ export function CuratedWorks() {
               <div className="order-3 flex items-center gap-3 sm:gap-4 self-end md:self-auto shrink-0">
                 {project.discipline && (
                   <span className="text-xs font-mono px-2.5 py-1 rounded bg-amber/10 border border-amber/20 text-amber-text font-medium">
-                    {project.discipline}
+                    {project.discipline[locale]}
                   </span>
                 )}
 

@@ -47,6 +47,22 @@ export interface TranslationDictionary {
     footerTitle: string;
     footerLoc: string;
   };
+  projectDetail: {
+    back: string;
+    project: string;
+    homeLabel: string;
+    client: string;
+    year: string;
+    type: string;
+    technologies: string;
+    visitSite: string;
+    sourceCode: string;
+    overview: string;
+    next: string;
+    notFoundBadge: string;
+    notFoundTitle: string;
+    notFoundText: string;
+  };
   contactForm: {
     badge: string;
     title: string;

@@ -18,8 +18,8 @@ const synthetic = (overrides: Partial<Project>): Project => ({
   slug: "synthetic",
   category: "individual",
   source: "github",
-  tagline: "tagline",
-  description: "description",
+  tagline: { tr: "tagline", en: "tagline", ku: "tagline" },
+  description: { tr: "description", en: "description", ku: "description" },
   tags: ["TypeScript"],
   featured: false,
   ...overrides,
@@ -131,7 +131,7 @@ describe("Vitrin Projeleri Veri Bütünlüğü ve Küratörlü Kaynak Sözleşme
   it("Kreş Yanımda vitrin etiketi uygulamanın geliştiriliyor olduğunu belirtir", () => {
     const kres = initialProjects.find((project) => project.slug === "kresyanimda");
     expect(kres, "kresyanimda kaydı bulunmalı").toBeDefined();
-    expect(kres?.tagline ?? "").toContain("geliştiriliyor");
+    expect(kres?.tagline.tr ?? "").toContain("geliştiriliyor");
   });
 
   it("her projenin zorunlu alanları, dili ve etiketleri eksiksiz olmalıdır", () => {
@@ -139,10 +139,10 @@ describe("Vitrin Projeleri Veri Bütünlüğü ve Küratörlü Kaynak Sözleşme
       expect(project.id).toBeDefined();
       expect(project.title).toBeTruthy();
       expect(project.slug).toBeTruthy();
-      expect(project.tagline).toBeTruthy();
-      expect(project.description).toBeTruthy();
+      expect(project.tagline.tr).toBeTruthy();
+      expect(project.description.tr).toBeTruthy();
       expect(project.tags.length).toBeGreaterThan(0);
-      expect(project.discipline).toBeTruthy();
+      expect(project.discipline?.tr).toBeTruthy();
       expect(project.language).toBeTruthy();
       expect(project.year).toBeTruthy();
       expect(project.featured).toBe(true);
@@ -166,5 +166,29 @@ describe("Vitrin Projeleri Veri Bütünlüğü ve Küratörlü Kaynak Sözleşme
         expect(publicPathExists(item.src), `${item.src} diskte yok`).toBe(true);
       }
     }
+  });
+});
+
+describe("Spec 0036 — proje metinleri üç dilde (TR / EN / KU)", () => {
+  const LOCALES = ["tr", "en", "ku"] as const;
+
+  it("her proje tagline, description ve discipline alanlarında üç dilde boş olmayan metin taşır", () => {
+    for (const project of initialProjects) {
+      for (const field of ["tagline", "description", "discipline"] as const) {
+        const value = project[field];
+        expect(value, `${project.slug} ${field} tanımlı olmalı`).toBeDefined();
+
+        for (const locale of LOCALES) {
+          const text = value?.[locale] ?? "";
+          expect(text.trim().length, `${project.slug} ${field}.${locale} boş`).toBeGreaterThan(0);
+        }
+      }
+    }
+  });
+
+  it("Rehabis vitrin satırı aktif kullanımı Türkçe tagline içinde söyler", () => {
+    const rehabis = initialProjects.find((project) => project.slug === "rehabis");
+    expect(rehabis, "rehabis kaydı bulunmalı").toBeDefined();
+    expect(rehabis?.tagline.tr ?? "").toContain("aktif olarak kullanılıyor");
   });
 });

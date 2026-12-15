@@ -9,8 +9,8 @@
     "menuClose": "Menuyê bigire"
   },
   "hero": {
-    "quote": "Ez malper û sepanan pêş dixim.",
-    "description": "Ji rûberê heta pêşkêşkarê, berhemên zelal û hêsan amade dikim. Hûn dikarin projeyên min li jêr bibînin.",
+    "quote": "Ez ji bo saziyan sepanên web û mobîl pêş dixim.",
+    "description": "Ez ji bo navendên perwerdehiya taybet û kreşan panelên rêveberiyê û sepanên mobîl çêdikim. Hûn dikarin projeyên min li jêr bibînin.",
     "exploreCta": "PROJEYAN BIBÎNE",
     "contactCta": "TÊKILÎ DANÎN"
   },
@@ -69,5 +69,21 @@
     "emailSubjectPrefix": "Daxwaza Têkiliyê",
     "emailBodyTitle": "FORMA TÊKILIYA PARTRIDGE",
     "emailSentDateLabel": "Dîroka şandinê"
+  },
+  "projectDetail": {
+    "back": "VEGERE PROJEYAN",
+    "project": "PROJE",
+    "homeLabel": "Vegere rûpela sereke",
+    "client": "MIŞTERÎ",
+    "year": "SAL",
+    "type": "CURE",
+    "technologies": "TEKNOLOJIYÊN BIKARANÎ",
+    "visitSite": "BIÇE MALPERÊ",
+    "sourceCode": "KODA ÇAVKANIYÊ BIBÎNE",
+    "overview": "NÊRÎNA GIŞTÎ",
+    "next": "PROJEYA DIN",
+    "notFoundBadge": "ÇEWTÎ 404",
+    "notFoundTitle": "Proje nehat dîtin",
+    "notFoundText": "Projeya ku hûn lê digerin li ser vê malperê tune ye."
   }
 }

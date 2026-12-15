@@ -32,8 +32,8 @@ export interface Project {
   source: ProjectSource;
   language?: string;
   stars?: number;
-  tagline: string;
-  description: string;
+  tagline: LocalizedText;
+  description: LocalizedText;
   tags: string[];
   githubUrl?: string;
   gitlabUrl?: string;
@@ -54,5 +54,5 @@ export interface Project {
   featured: boolean;
   year?: string;
   client?: string;
-  discipline?: string;
+  discipline?: LocalizedText;
 }
