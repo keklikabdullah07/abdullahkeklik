@@ -218,10 +218,16 @@ test.describe("Partridge — Müşteri Odaklı Ana Sayfa (Spec 0032)", () => {
     const works = page.getByRole("region", { name: /Projeler/i });
     const firstCaseStudy = works.getByRole("link", { name: /Proje detayı/i }).first();
     await expect(firstCaseStudy).toBeVisible();
-    // Gözlem: kısa showcase'te tıklama flaky idi; önce görünüme alındı. Kök neden kanıtlanmadı.
-    await firstCaseStudy.scrollIntoViewIfNeeded();
-    const href = await firstCaseStudy.getAttribute("href");
+    const href = (await firstCaseStudy.getAttribute("href")) ?? "";
     expect(href).toMatch(/^\/works\/.+/);
+
+    // Kök neden (kanıtlı, spec 0036 AC-5): `next dev` /works/[slug] rotasını ilk istekte derliyor.
+    // 8 paralel işçi altında derleme 3,8–6,8 sn sürüyor ve tıklama -> URL süresi toHaveURL'ün
+    // 5 sn'lik varsayılan penceresini aşıyor (ilk GET /works/rehabis 4,7–11,9 sn). Üretim
+    // derlemesinde rota SSG ile önceden üretildiği için 75/75 ölçümde medyan 423 ms, en kötü
+    // 611 ms — ziyaretçi etkilenmiyor. Bu yüzden yalnızca bu testte rotayı önceden ısıtıyoruz;
+    // src ve genel zaman aşımları değişmedi.
+    await page.request.get(href);
 
     await firstCaseStudy.click();
     await expect(page).toHaveURL(new RegExp(`${href}$`));

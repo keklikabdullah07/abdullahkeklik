@@ -27,8 +27,8 @@ Giriş metni kime ne yapıldığını söylemiyor; Rehabis'in gerçek kullanım�
 - [x] AC-2: Rehabis'in aktif kullanıldığı ana sayfada okunur.
 - [x] AC-3: EN ve KU seçiliyken vitrinde ve detay sayfasında Türkçe arayüz veya proje metni kalmaz.
 - [x] AC-4: Detay sayfasının className'leri ve işaretlemesi taşınırken değişmez.
-- [ ] AC-5: Tıklama düşmesinin nedeni kanıtlanır; ziyaretçiyi etkiliyorsa düzeltilir.
-- [ ] AC-6: `bash scripts/check` ve Playwright testleri geçer.
+- [x] AC-5: Tıklama düşmesinin nedeni kanıtlanır; ziyaretçiyi etkiliyorsa düzeltilir.
+- [x] AC-6: `bash scripts/check` ve Playwright testleri geçer.
 
 ## 4. Onayda Doğrulanacaklar
 - Kürtçe metinler kullanıcı tarafından okunmalıdır.
