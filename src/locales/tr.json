@@ -17,16 +17,16 @@
   "curatedWorks": {
     "sectionBadge": "PROJELER",
     "title": "Projeler",
-    "subtitle": "Geliştirdiğim web siteleri, uygulamalar ve bir oyun.",
+    "subtitle": "Kurumlar için geliştirdiğim uygulamalar.",
     "caseStudyTitle": "Proje detayı",
     "repoLabel": "Kaynak kodu deposu",
     "sourceGithub": "GitHub",
     "sourceGitlab": "GitLab",
-    "sourcePrivate": "Kurumsal / NDA",
+    "sourcePrivate": "Özel proje",
     "previewFallbackLabel": "Görsel eklenecek",
     "galleryBadge": "GALERİ",
     "galleryHeading": "Ekran Görüntüleri",
-    "liveLinkLabel": "Canlı önizlemeyi aç",
+    "liveLinkLabel": "Siteyi aç",
     "stackLabel": "Teknoloji yığını"
   },
   "bio": {

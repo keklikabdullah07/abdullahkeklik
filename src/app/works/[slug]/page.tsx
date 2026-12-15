@@ -210,7 +210,7 @@ export default async function ProjectDetailPage({ params }: PageProps) {
                   rel="noopener noreferrer"
                   className="w-full inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-md bg-primary hover:bg-primary-hover active:bg-primary-active text-primary-contrast font-mono text-xs uppercase tracking-wider transition-all duration-200"
                 >
-                  <span>CANLI DEMOYA GİT</span>
+                  <span>SİTEYE GİT</span>
                   <ExternalLink className="w-4 h-4" />
                 </a>
               )}

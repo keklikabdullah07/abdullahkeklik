@@ -4,7 +4,7 @@ export type ProjectCategory = "individual" | "corporate";
  * Küratörlü kaynak sözleşmesi.
  * - "github"  → herkese açık GitHub deposu (repoSlug ile isteğe bağlı zenginleştirme)
  * - "gitlab"  → herkese açık GitLab deposu (repoSlug ile isteğe bağlı zenginleştirme)
- * - "private" → kurumsal / NDA; repo URL'si ve repoSlug **bulunmaz**
+ * - "private" → özel proje; repo URL'si ve repoSlug **bulunmaz**
  */
 export type ProjectSource = "github" | "gitlab" | "private";
 

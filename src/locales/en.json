@@ -17,16 +17,16 @@
   "curatedWorks": {
     "sectionBadge": "PROJECTS",
     "title": "Projects",
-    "subtitle": "Websites, applications and a game I have developed.",
+    "subtitle": "Applications I build for organisations.",
     "caseStudyTitle": "Project details",
     "repoLabel": "Source code repository",
     "sourceGithub": "GitHub",
     "sourceGitlab": "GitLab",
-    "sourcePrivate": "Enterprise / NDA",
+    "sourcePrivate": "Private project",
     "previewFallbackLabel": "Image coming soon",
     "galleryBadge": "GALLERY",
     "galleryHeading": "Screenshots",
-    "liveLinkLabel": "Open live preview",
+    "liveLinkLabel": "Open website",
     "stackLabel": "Technology stack"
   },
   "bio": {

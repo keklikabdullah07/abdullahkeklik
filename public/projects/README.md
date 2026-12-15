@@ -1,7 +1,8 @@
 # public/projects — Proje Ekran Görüntüleri
 
-Bu klasör gerçek proje ekran görüntüleri içindir. Şu an boştur: vitrindeki hiçbir proje
-`previewImage` tanımlamadığı için `ProjectPreview` bileşeni tipografik geri dönüş yüzeyi çizer.
+Bu klasör gerçek proje ekran görüntüleri içindir. Şu an iki tanıtım sitesi ekran görüntüsü içerir:
+`rehabis-preview.webp` ve `kresyanimda-preview.webp`; her ikisi de ilgili ürünün tanıtım
+sitesinin ana sayfasının 1200×750 ölçüsündeki görüntüsüdür.
 
 ## Ekran görüntüsü ekleme adımları
 

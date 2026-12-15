@@ -26,8 +26,9 @@ const synthetic = (overrides: Partial<Project>): Project => ({
 });
 
 describe("Vitrin Projeleri Veri Bütünlüğü ve Küratörlü Kaynak Sözleşmesi", () => {
-  it("en az 5 adet gerçek vitrin projesi tanımlanmış olmalıdır", () => {
-    expect(initialProjects.length).toBeGreaterThanOrEqual(5);
+  it("vitrin tam olarak Rehabis ve Kreş Yanımda kayıtlarını bu sırayla taşır", () => {
+    expect(initialProjects.map((project) => project.slug)).toEqual(["rehabis", "kresyanimda"]);
+    expect(initialProjects.map((project) => project.title)).toEqual(["Rehabis", "Kreş Yanımda"]);
   });
 
   it("her proje geçerli bir küratörlü kaynak (github | gitlab | private) taşır", () => {
@@ -52,23 +53,17 @@ describe("Vitrin Projeleri Veri Bütünlüğü ve Küratörlü Kaynak Sözleşme
     }
   });
 
-  it("canlı veride doğrulanmamış GitLab deposu veya NDA iddiası bulunmamalıdır", () => {
+  it("canlı veri yalnızca özel (private) kayıt taşır ve hiçbir depo izi bırakmaz", () => {
     for (const project of initialProjects) {
-      // Canlı vitrin yalnızca gerçekten var olan, doğrulanmış kayıtları taşır.
-      expect(project.source, `${project.slug} kaynağı`).toBe("github");
-      expect(project.gitlabUrl, `${project.slug} gitlabUrl olmamalı`).toBeUndefined();
-      expect(project.client ?? "", `${project.slug} NDA iddiası taşımamalı`).not.toMatch(/NDA/i);
-    }
-  });
-
-  it("private (Kurumsal / NDA) kayıtlar hiçbir herkese açık depo izi taşımaz", () => {
-    // Canlı veride private kayıt olmak zorunda değildir; sözleşme şema düzeyinde korunur.
-    for (const project of initialProjects.filter((p) => p.source === "private")) {
+      expect(project.source, `${project.slug} kaynağı`).toBe("private");
       expect(project.githubUrl, `${project.slug} githubUrl olmamalı`).toBeUndefined();
       expect(project.gitlabUrl, `${project.slug} gitlabUrl olmamalı`).toBeUndefined();
       expect(project.repoSlug, `${project.slug} repoSlug olmamalı`).toBeUndefined();
+      expect(project.client, `${project.slug} client olmamalı`).toBeUndefined();
     }
+  });
 
+  it("private kayıtlar hiçbir herkese açık depo izi taşımaz", () => {
     const privateProject = synthetic({ source: "private" });
     expect(getPublicRepoUrl(privateProject)).toBeNull();
     expect(getProjectSourceBadge(privateProject)).toBe("sourcePrivate");
@@ -92,12 +87,17 @@ describe("Vitrin Projeleri Veri Bütünlüğü ve Küratörlü Kaynak Sözleşme
     expect(getProjectSourceBadge(gitlab)).toBe("sourceGitlab");
   });
 
-  it("kurgusal veya uydurma demo URL'leri bulunmamalıdır", () => {
+  it("her proje https bir tanıtım sitesi taşır; demo adresi veya depo adresi taşımaz", () => {
     for (const project of initialProjects) {
-      if (project.demoUrl) {
-        expect(project.demoUrl).not.toContain("omnilogistics");
-        expect(project.demoUrl).not.toContain("engine.abdullahkeklik.dev");
-      }
+      expect(project.liveUrl, `${project.slug} liveUrl`).toMatch(/^https:\/\//);
+      expect(project.demoUrl, `${project.slug} demoUrl olmamalı`).toBeUndefined();
+
+      const { hostname } = new URL(project.liveUrl as string);
+      expect(hostname.startsWith("demo."), `${project.slug} demo alt alan adı olmamalı`).toBe(
+        false,
+      );
+      expect(hostname, `${project.slug} depo adresi olmamalı`).not.toBe("github.com");
+      expect(hostname, `${project.slug} depo adresi olmamalı`).not.toBe("gitlab.com");
     }
   });
 
@@ -110,13 +110,16 @@ describe("Vitrin Projeleri Veri Bütünlüğü ve Küratörlü Kaynak Sözleşme
       expect(project.description).toBeTruthy();
       expect(project.tags.length).toBeGreaterThan(0);
       expect(project.discipline).toBeTruthy();
+      expect(project.language).toBeTruthy();
+      expect(project.year).toBeTruthy();
+      expect(project.featured).toBe(true);
     }
   });
 
   it("tanımlı her önizleme görseli /projects/ ile başlar ve public/ altında gerçekten mevcuttur", () => {
     for (const project of initialProjects) {
       const preview = project.previewImage;
-      // Önizleme görseli isteğe bağlıdır; tanımlıysa yolu ve dosyası doğrulanır.
+      expect(preview, `${project.slug} previewImage tanımlı olmalı`).toBeDefined();
       if (!preview) continue;
       expect(preview, `${project.slug} previewImage yolu`).toMatch(/^\/projects\//);
       expect(publicPathExists(preview), `${preview} diskte yok`).toBe(true);

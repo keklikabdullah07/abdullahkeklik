@@ -20,16 +20,21 @@ test.describe("Partridge — Proje Sayfası (Spec 0034)", () => {
       }
     });
 
-    await page.goto("/works/kidscare");
+    await page.goto("/works/rehabis");
 
-    await expect(page.getByRole("heading", { level: 1 })).toContainText("KidsCare");
+    await expect(page.getByRole("heading", { level: 1 })).toContainText("Rehabis");
 
-    // Hero önizleme: görsel tanımlı olmadığı için tipografik geri dönüş yüzeyi.
-    const heroPreview = page.getByRole("img", { name: /KidsCare/i }).first();
+    // Hero önizleme: tanıtım sitesinin ekran görüntüsü (<img>).
+    const heroPreview = page.locator("main img").first();
     await expect(heroPreview).toBeVisible();
 
-    const label = await heroPreview.getAttribute("aria-label");
-    expect((label ?? "").trim().length, "hero önizlemesi erişilebilir adı").toBeGreaterThan(0);
+    const alt = await heroPreview.getAttribute("alt");
+    expect((alt ?? "").trim().length, "hero önizlemesi alt metni").toBeGreaterThan(0);
+    await expect
+      .poll(() => heroPreview.evaluate((element) => (element as HTMLImageElement).naturalWidth), {
+        message: "hero naturalWidth",
+      })
+      .toBeGreaterThan(0);
 
     const heroBox = await heroPreview.boundingBox();
     expect(heroBox, "hero boundingBox null olmamalı").not.toBeNull();
@@ -37,16 +42,26 @@ test.describe("Partridge — Proje Sayfası (Spec 0034)", () => {
     expect(heroBox?.height ?? 0).toBeGreaterThan(0);
 
     // Kaynak rozeti
-    await expect(page.getByText("GitHub").first()).toBeVisible();
+    await expect(page.getByText("Özel proje").first()).toBeVisible();
+
+    // Tanıtım sitesi bağlantısı
+    await expect(page.getByRole("link", { name: /SİTEYE GİT/i })).toHaveAttribute(
+      "href",
+      "https://rehabis.abdullahkeklik.com.tr",
+    );
 
     expect(badResponses, `4xx/5xx yanıtlar: ${badResponses.join(" | ")}`).toEqual([]);
     expect(consoleErrors, `Konsol hataları: ${consoleErrors.join(" | ")}`).toEqual([]);
     expect(pageErrors, `Sayfa hataları: ${pageErrors.join(" | ")}`).toEqual([]);
   });
 
-  test("silinen proje (/works/chukar-engine) 404 döndürür", async ({ page }) => {
-    const response = await page.goto("/works/chukar-engine");
-    expect(response?.status(), "chukar-engine 404 olmalı").toBe(404);
+  test("silinen projeler (/works/chukar-engine, /works/kidscare) 404 döndürür", async ({
+    page,
+  }) => {
+    for (const slug of ["chukar-engine", "kidscare"]) {
+      const response = await page.goto(`/works/${slug}`);
+      expect(response?.status(), `${slug} 404 olmalı`).toBe(404);
+    }
 
     // 404 yüzeyi: sade başlık, açıklama ve projelere dönüş bağlantısı.
     await expect(page.getByRole("heading", { level: 1, name: /Proje bulunamadı/i })).toBeVisible();
@@ -55,7 +70,7 @@ test.describe("Partridge — Proje Sayfası (Spec 0034)", () => {
   });
 
   test("geri navigasyon projelere döndürür", async ({ page }) => {
-    await page.goto("/works/kidscare");
+    await page.goto("/works/rehabis");
 
     const backLink = page.getByRole("link", { name: /PROJELERE DÖN/i });
     await expect(backLink).toBeVisible();
@@ -66,13 +81,13 @@ test.describe("Partridge — Proje Sayfası (Spec 0034)", () => {
   });
 
   test("galerisi olmayan projede galeri bloğu hiç render edilmez", async ({ page }) => {
-    await page.goto("/works/bloodseal");
+    await page.goto("/works/kresyanimda");
 
-    await expect(page.getByRole("heading", { level: 1 })).toContainText("BloodSeal");
+    await expect(page.getByRole("heading", { level: 1 })).toContainText("Kreş Yanımda");
     await expect(page.getByRole("region", { name: /Ekran Görüntüleri/i })).toHaveCount(0);
 
     // Önizleme yüzeyi yine de görünür ve boyutlu olmalı
-    const preview = page.getByRole("img", { name: /BloodSeal/i }).first();
+    const preview = page.locator("main img").first();
     await expect(preview).toBeVisible();
     const box = await preview.boundingBox();
     expect(box?.width ?? 0).toBeGreaterThan(0);
@@ -80,9 +95,9 @@ test.describe("Partridge — Proje Sayfası (Spec 0034)", () => {
   });
 
   test("detay sayfasında iddia bölümü ve boş bölüm bulunmaz", async ({ page }) => {
-    await page.goto("/works/moi-special");
+    await page.goto("/works/rehabis");
 
-    await expect(page.getByRole("heading", { level: 1 })).toContainText("Moi Special");
+    await expect(page.getByRole("heading", { level: 1 })).toContainText("Rehabis");
 
     // Kaldırılan iddia bölümleri ve müşteri bloğu render edilmemeli
     for (const heading of [

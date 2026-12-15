@@ -17,16 +17,16 @@
   "curatedWorks": {
     "sectionBadge": "PROJE",
     "title": "Proje",
-    "subtitle": "Malper, sepan û lîstikek ku min pêş xistine.",
+    "subtitle": "Sepanên ku ez ji bo saziyan pêş dixim.",
     "caseStudyTitle": "Hûrgiliyên projeyê",
     "repoLabel": "Depoya koda çavkaniyê",
     "sourceGithub": "GitHub",
     "sourceGitlab": "GitLab",
-    "sourcePrivate": "Sazî / NDA",
+    "sourcePrivate": "Projeya taybet",
     "previewFallbackLabel": "Wêne dê were zêdekirin",
     "galleryBadge": "GALERÎ",
     "galleryHeading": "Wêneyên Ekranê",
-    "liveLinkLabel": "Pêşdîtina zindî veke",
+    "liveLinkLabel": "Malperê veke",
     "stackLabel": "Teknolojiyên bingehîn"
   },
   "bio": {

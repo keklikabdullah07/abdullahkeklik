@@ -6,13 +6,13 @@ import { describe, expect, it } from "vitest";
 describe("SOLID Refactoring & ProjectService Layer", () => {
   it("getAllProjects tüm vitrin projelerini eksiksiz döner", () => {
     const projects = getAllProjects();
-    expect(projects.length).toBeGreaterThanOrEqual(5);
+    expect(projects.length).toBe(2);
   });
 
   it("getProjectBySlug geçerli slug için doğru projeyi bulur", () => {
-    const kidscare = getProjectBySlug("kidscare");
-    expect(kidscare).toBeDefined();
-    expect(kidscare?.title).toBe("KidsCare");
+    const rehabis = getProjectBySlug("rehabis");
+    expect(rehabis).toBeDefined();
+    expect(rehabis?.title).toBe("Rehabis");
 
     const nonExistent = getProjectBySlug("non-existent-slug");
     expect(nonExistent).toBeUndefined();

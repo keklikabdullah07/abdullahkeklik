@@ -218,6 +218,8 @@ test.describe("Partridge — Müşteri Odaklı Ana Sayfa (Spec 0032)", () => {
     const works = page.getByRole("region", { name: /Projeler/i });
     const firstCaseStudy = works.getByRole("link", { name: /Proje detayı/i }).first();
     await expect(firstCaseStudy).toBeVisible();
+    // Lenis yumuşak kaydırma sürerken tıklama yanlış noktaya düşebilir: önce görünüme al.
+    await firstCaseStudy.scrollIntoViewIfNeeded();
     const href = await firstCaseStudy.getAttribute("href");
     expect(href).toMatch(/^\/works\/.+/);
 
@@ -272,20 +274,25 @@ test.describe("Partridge — Müşteri Odaklı Ana Sayfa (Spec 0032)", () => {
     const works = page.getByRole("region", { name: /Projeler/i });
     await expect(works).toBeVisible();
 
-    // Yalnızca erişilebilir adı olan görseller: dekoratif ikon SVG'leri (role=img, adsız) hariç tutulur.
-    const previews = works.getByRole("img", { name: /.+/ });
+    // İki gerçek ürün, her biri tanıtım sitesinin ekran görüntüsüyle (<img>).
+    const previews = works.locator("img");
+    await expect(previews).toHaveCount(2);
     const count = await previews.count();
-    expect(count, "her vitrin satırı bir önizleme taşımalı").toBeGreaterThanOrEqual(5);
 
     for (let i = 0; i < count; i++) {
       const preview = previews.nth(i);
       await preview.scrollIntoViewIfNeeded();
       await expect(preview).toBeVisible();
 
-      // Görsel yoksa ProjectPreview tipografik geri dönüş yüzeyi çizer:
-      // <div role="img" aria-label="…"> — kırık görsel ikonu asla görünmez.
-      const label = await preview.getAttribute("aria-label");
-      expect((label ?? "").trim().length, `önizleme #${i} erişilebilir adı`).toBeGreaterThan(0);
+      const alt = await preview.getAttribute("alt");
+      expect((alt ?? "").trim().length, `önizleme #${i} alt metni`).toBeGreaterThan(0);
+
+      // Görsel gerçekten yüklenmiş olmalı (kırık görsel geçmez).
+      await expect
+        .poll(() => preview.evaluate((element) => (element as HTMLImageElement).naturalWidth), {
+          message: `önizleme #${i} naturalWidth`,
+        })
+        .toBeGreaterThan(0);
 
       const box = await preview.boundingBox();
       expect(box, `önizleme #${i} boundingBox`).not.toBeNull();
@@ -293,11 +300,20 @@ test.describe("Partridge — Müşteri Odaklı Ana Sayfa (Spec 0032)", () => {
       expect(box?.height ?? 0).toBeGreaterThan(0);
     }
 
-    // Kaynak rozetleri — canlı vitrin yalnızca doğrulanmış GitHub depoları taşır;
-    // doğrulanmamış GitLab bağlantısı veya NDA iddiası vitrinde bulunmamalıdır.
-    await expect(works.getByText("GitHub").first()).toBeVisible();
+    // Kaynak rozeti: özel proje. Depo adı veya NDA iddiası vitrinde bulunmamalıdır.
+    await expect(works.getByText("Özel proje").first()).toBeVisible();
+    await expect(works.getByText("GitHub")).toHaveCount(0);
     await expect(works.getByText("GitLab")).toHaveCount(0);
-    await expect(works.getByText("Kurumsal / NDA")).toHaveCount(0);
+    await expect(works.getByText(/NDA/i)).toHaveCount(0);
+
+    // Her proje kendi tanıtım sitesine bağlanır.
+    const liveLinks = works.getByRole("link", { name: /Siteyi aç/i });
+    await expect(liveLinks).toHaveCount(2);
+    await expect(liveLinks.nth(0)).toHaveAttribute("href", "https://rehabis.abdullahkeklik.com.tr");
+    await expect(liveLinks.nth(1)).toHaveAttribute(
+      "href",
+      "https://kresyanimda.abdullahkeklik.com.tr",
+    );
 
     // 16:10 oranı korunmalı (kompakt önizleme çerçevesi)
     const firstBox = await previews.first().boundingBox();
