@@ -1,4 +1,11 @@
 {
+  "a11y": {
+    "skipLink": "Doğrudan ana içeriğe geç",
+    "medallionLabel": "Abdullah Keklik 3D Heykelsi Madalyon Sekansı",
+    "medallionToggle": "3D madalyon döngüsünü duraklatmak veya oynatmak için tıklayın",
+    "monogramAlt": "Abdullah Keklik AK Monogramı",
+    "emblemAlt": "Keklik amblemi"
+  },
   "header": {
     "discipline": "FULL-STACK GELİŞTİRİCİ",
     "navLabel": "Ana gezinme",

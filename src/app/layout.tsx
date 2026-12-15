@@ -1,5 +1,7 @@
+import { SkipLink } from "@/components/SkipLink";
 import { SmoothScrollProvider } from "@/components/SmoothScrollProvider";
 import { LanguageProvider } from "@/context/LanguageContext";
+import { SITE_URL } from "@/lib/site";
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
@@ -48,10 +50,8 @@ const inter = localFont({
   display: "swap",
 });
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://abdullahkeklik.dev";
-
 export const metadata: Metadata = {
-  metadataBase: new URL(siteUrl),
+  metadataBase: new URL(SITE_URL),
   title: {
     default: "Abdullah Keklik — Full-Stack Geliştirici",
     template: "%s · Abdullah Keklik",
@@ -66,7 +66,7 @@ export const metadata: Metadata = {
     "Next.js",
     "React",
   ],
-  authors: [{ name: "Abdullah Keklik", url: siteUrl }],
+  authors: [{ name: "Abdullah Keklik", url: SITE_URL }],
   creator: "Abdullah Keklik",
   alternates: {
     canonical: "/",
@@ -74,7 +74,7 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     locale: "tr_TR",
-    url: siteUrl,
+    url: SITE_URL,
     siteName: "Abdullah Keklik",
     title: "Abdullah Keklik — Full-Stack Geliştirici",
     description:
@@ -114,11 +114,11 @@ const jsonLd = {
   "@graph": [
     {
       "@type": "Person",
-      "@id": `${siteUrl}/#person`,
+      "@id": `${SITE_URL}/#person`,
       name: "Abdullah Keklik",
       jobTitle: "Full-Stack Developer",
-      url: siteUrl,
-      image: `${siteUrl}/logo-monogram-ar.png`,
+      url: SITE_URL,
+      image: `${SITE_URL}/logo-monogram-ar.png`,
       sameAs: [
         "https://github.com/keklikabdullah07",
         "https://gitlab.com/keklikabdullah07",
@@ -134,11 +134,11 @@ const jsonLd = {
     },
     {
       "@type": "WebSite",
-      "@id": `${siteUrl}/#website`,
-      url: siteUrl,
+      "@id": `${SITE_URL}/#website`,
+      url: SITE_URL,
       name: "Abdullah Keklik",
       publisher: {
-        "@id": `${siteUrl}/#person`,
+        "@id": `${SITE_URL}/#person`,
       },
     },
   ],
@@ -164,12 +164,7 @@ export default function RootLayout({
         />
         <LanguageProvider>
           <SmoothScrollProvider>
-            <a
-              href="#main-content"
-              className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:px-4 focus:py-2 focus:bg-neutral-900 focus:text-white focus:rounded"
-            >
-              Doğrudan ana içeriğe geç
-            </a>
+            <SkipLink />
             {children}
           </SmoothScrollProvider>
         </LanguageProvider>

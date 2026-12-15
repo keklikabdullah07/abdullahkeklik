@@ -62,7 +62,7 @@ export function ProjectDetailView({
               <div className="relative h-8 w-[49px] shrink-0 flex items-center justify-center group-hover:scale-105 transition-transform duration-300">
                 <Image
                   src="/logo-monogram-ar.png"
-                  alt="Abdullah Keklik AR Monogramı"
+                  alt={t.a11y.monogramAlt}
                   width={49}
                   height={32}
                   className="object-contain w-full h-full filter drop-shadow-[0_2px_8px_rgba(200,83,43,0.15)]"

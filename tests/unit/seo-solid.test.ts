@@ -1,7 +1,7 @@
 import robots from "@/app/robots";
 import sitemap from "@/app/sitemap";
 import { getAllProjects, getNextProject, getProjectBySlug } from "@/services/projectService";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 describe("SOLID Refactoring & ProjectService Layer", () => {
   it("getAllProjects tüm vitrin projelerini eksiksiz döner", () => {
@@ -56,6 +56,28 @@ describe("SEO - Robots & Sitemap Generation", () => {
       const projectRoute = routes.find((r) => r.url.endsWith(`/works/${project.slug}`));
       expect(projectRoute).toBeDefined();
       expect(projectRoute?.priority).toBe(0.8);
+    }
+  });
+
+  it("env tanımsızken sitemap ve robots URL'leri https://abdullahkeklik.com.tr ile başlar", async () => {
+    vi.resetModules();
+    vi.stubEnv("NEXT_PUBLIC_SITE_URL", "");
+
+    try {
+      const { SITE_URL } = await import("@/lib/site");
+      const { default: freshSitemap } = await import("@/app/sitemap");
+      const { default: freshRobots } = await import("@/app/robots");
+
+      expect(SITE_URL).toBe("https://abdullahkeklik.com.tr");
+
+      for (const route of freshSitemap()) {
+        expect(route.url.startsWith("https://abdullahkeklik.com.tr")).toBe(true);
+      }
+
+      expect(String(freshRobots().sitemap).startsWith("https://abdullahkeklik.com.tr")).toBe(true);
+    } finally {
+      vi.unstubAllEnvs();
+      vi.resetModules();
     }
   });
 });

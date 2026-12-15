@@ -1,4 +1,11 @@
 {
+  "a11y": {
+    "skipLink": "Skip to main content",
+    "medallionLabel": "Abdullah Keklik 3D medallion animation",
+    "medallionToggle": "Click to pause or play the 3D medallion",
+    "monogramAlt": "Abdullah Keklik AK monogram",
+    "emblemAlt": "Partridge emblem"
+  },
   "header": {
     "discipline": "FULL-STACK DEVELOPER",
     "navLabel": "Primary navigation",

@@ -1,6 +1,7 @@
 "use client";
 
 import { useI18n } from "@/context/LanguageContext";
+import { SITE_URL } from "@/lib/site";
 import { ArrowUpRight, Mail, MessageSquare, Send } from "lucide-react";
 import type React from "react";
 import { useState } from "react";
@@ -33,8 +34,7 @@ export function CommissionInquiryForm() {
     e.preventDefault();
     if (!validate()) return;
 
-    const siteUrl = "https://abdullahkeklik.dev";
-    const textPayload = `*PARTRIDGE // ${t.contactForm.templateRequestTitle}*\n\n*${t.contactForm.templateFromLabel}:* ${name.trim()}\n*${t.contactForm.templateContactLabel}:* ${contact.trim()}\n\n*${t.contactForm.templateMessageLabel}:*\n${message.trim() || t.contactForm.templateDefaultMessage}\n\n_${siteUrl} ${t.contactForm.templateSentVia}_`;
+    const textPayload = `*PARTRIDGE // ${t.contactForm.templateRequestTitle}*\n\n*${t.contactForm.templateFromLabel}:* ${name.trim()}\n*${t.contactForm.templateContactLabel}:* ${contact.trim()}\n\n*${t.contactForm.templateMessageLabel}:*\n${message.trim() || t.contactForm.templateDefaultMessage}\n\n_${SITE_URL} ${t.contactForm.templateSentVia}_`;
 
     window.open(
       `https://wa.me/905531675669?text=${encodeURIComponent(textPayload)}`,

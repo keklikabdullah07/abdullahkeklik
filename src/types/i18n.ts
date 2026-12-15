@@ -1,6 +1,13 @@
 export type SupportedLocale = "tr" | "en" | "ku";
 
 export interface TranslationDictionary {
+  a11y: {
+    skipLink: string;
+    medallionLabel: string;
+    medallionToggle: string;
+    monogramAlt: string;
+    emblemAlt: string;
+  };
   header: {
     discipline: string;
     navLabel: string;

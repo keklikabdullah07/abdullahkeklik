@@ -27,7 +27,7 @@ export const initialProjects: Project[] = [
     },
     description: {
       tr: "Öğrenci kayıtları, yoklama, servis planı, rapor takibi ve kasa tek panelde. Bir özel eğitim ve rehabilitasyon merkezi tarafından aktif olarak kullanılıyor. Kurumlar için demo, talep üzerine açılıyor.",
-      en: "Student records, attendance, transport planning, report tracking and cash flow in one panel. In active use at a special education and rehabilitation centre. A demo is available to organisations on request.",
+      en: "Student records, attendance, transport planning, report tracking and cash records in one panel. In active use at a special education and rehabilitation centre. A demo is available to organisations on request.",
       ku: "Qeydên xwendekaran, amadebûn, plana servîsê, şopandina raporan û kase di yek panelê de. Navendeke perwerdehiya taybet û rehabîlîtasyonê wê bi awayekî çalak bi kar tîne. Ji bo saziyan demo li ser daxwazê tê vekirin.",
     },
     tags: ["Next.js", "TypeScript", "PostgreSQL", "Drizzle", "React Native"],
@@ -56,7 +56,7 @@ export const initialProjects: Project[] = [
     tagline: {
       tr: "Kreşler için yönetim ve veli iletişim uygulaması (geliştiriliyor)",
       en: "Management and parent communication app for nurseries (in development)",
-      ku: "Sepana rêveberî û têkiliya bi dêûbavan re ji bo kreşan (tê pêşxistin)",
+      ku: "Sepana rêveberiyê û têkiliya bi dêûbavan re ji bo kreşan (tê pêşxistin)",
     },
     description: {
       tr: "Yoklama, günlük raporlar, yemek menüsü ve mesajlaşma tek yerde. Kreş yönetimi web panelini, öğretmenler ve veliler mobil uygulamayı kullanacak şekilde tasarlandı. Şu anda geliştiriliyor.",

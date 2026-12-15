@@ -15,7 +15,7 @@ export default function WorkNotFound() {
           <div className="relative w-16 h-16 rounded-full overflow-hidden border border-hairline/80 shadow-md">
             <Image
               src="/chukar_partridge_luxury_emblem.jpg"
-              alt="Keklik amblemi"
+              alt={t.a11y.emblemAlt}
               fill
               className="object-cover"
               unoptimized

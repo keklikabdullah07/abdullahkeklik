@@ -17,6 +17,7 @@ Giriş metni kime ne yapıldığını söylemiyor; Rehabis'in gerçek kullanım�
 2. Rehabis'in vitrin satırında aktif kullanım bilgisi.
 3. Proje metinleri ve detay sayfası etiketleri üç dilde.
 4. Tıklama testindeki düşmenin kök nedeninin kanıtla bulunması.
+5. Site adresi her yerde abdullahkeklik.com.tr olur (var olmayan .dev adresi kaldırılır).
 
 ### Dışında
 - Tasarım: className, yerleşim, renk, yazı tipi, animasyon, video DEĞİŞMEZ.

@@ -1,4 +1,5 @@
 import { ProjectDetailView } from "@/components/ProjectDetailView";
+import { SITE_URL } from "@/lib/site";
 import {
   getAllProjects,
   getNextProject,
@@ -35,7 +36,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   // Metadata Türkçe kalır (dile göre ayrı URL üretilmez).
   const title = `${project.title} — Proje`;
   const description = project.tagline.tr || project.description.tr;
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://abdullahkeklik.dev";
+  const siteUrl = SITE_URL;
   const projectUrl = `${siteUrl}/works/${project.slug}`;
 
   return {

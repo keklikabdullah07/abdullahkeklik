@@ -1,4 +1,11 @@
 {
+  "a11y": {
+    "skipLink": "Derbasî naveroka sereke bibe",
+    "medallionLabel": "Anîmasyona madalyona 3D ya Abdullah Keklik",
+    "medallionToggle": "Ji bo rawestandin an lîstina madalyona 3D bitikîne",
+    "monogramAlt": "Monograma AK ya Abdullah Keklik",
+    "emblemAlt": "Amblema kewê"
+  },
   "header": {
     "discipline": "PÊŞDEBIRÊ FULL-STACK",
     "navLabel": "Geroka sereke",
@@ -77,11 +84,11 @@
     "client": "MIŞTERÎ",
     "year": "SAL",
     "type": "CURE",
-    "technologies": "TEKNOLOJIYÊN BIKARANÎ",
+    "technologies": "TEKNOLOJIYÊN KU HATINE BIKARANÎN",
     "visitSite": "BIÇE MALPERÊ",
     "sourceCode": "KODA ÇAVKANIYÊ BIBÎNE",
     "overview": "NÊRÎNA GIŞTÎ",
-    "next": "PROJEYA DIN",
+    "next": "PROJEYA PÊŞ",
     "notFoundBadge": "ÇEWTÎ 404",
     "notFoundTitle": "Proje nehat dîtin",
     "notFoundText": "Projeya ku hûn lê digerin li ser vê malperê tune ye."
