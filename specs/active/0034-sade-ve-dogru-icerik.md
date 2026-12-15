@@ -51,4 +51,5 @@ Site, dayanağı olmayan teknoloji, metrik ve unvan iddiaları taşıyor. Herkes
 
 ## 5. Uygulama Notu (2026-12-15)
 - Bağımsız inceleme sonrası kapsama eklendi: eski iddiaları veya eski site hâlini gösteren 10 kullanılmayan `public/` görseli silindi, 404 metni sadeleştirildi, koruma testi tüm `src/` klasörüne genişletildi.
-- Açık kalan: Kürtçe metinlerin ve teknoloji listesinin kullanıcı tarafından okunması; mevcut kontrast sorunları (dil seçici, form başlığı, kehribar etiketler); proje metinlerinin EN/KU çevirisi.
+- Açık kalan: Kürtçe metinlerin ve teknoloji listesinin kullanıcı tarafından okunması; proje metinlerinin EN/KU çevirisi.
+- Kontrast düzeltmesi (kullanıcı onayı, 2026-12-15): dil seçici, iletişim formu, proje türü etiketleri ve küçük gri/turuncu metinler WCAG AA (4.5:1) üstüne çıkarıldı; `tests/unit/contrast.test.ts` korur.

@@ -22,7 +22,7 @@ const config: Config = {
         ink: {
           DEFAULT: "#1C1613", // Kavrulmuş Espresso (H1 & Başlıklar)
           body: "#4A4038",    // Keten Vizonu & Sıcak Kül (Gövde metinleri)
-          muted: "#85776B",   // Mineral Taşı (Künye / Metadatalar)
+          muted: "#685B50",   // Mineral Taşı (Künye / Metadatalar) — WCAG AA ≥4.5:1
         },
         primary: {
           DEFAULT: "#C8532B", // Kınalı Keklik Kınası & Harran Kili (Primary CTA)
@@ -33,6 +33,7 @@ const config: Config = {
         amber: {
           DEFAULT: "#D88934", // Mezopotamya Kehribarı
           subtle: "rgba(216, 137, 52, 0.12)",
+          text: "#85490F",    // Açık zeminde küçük metin için kehribar (WCAG AA ≥4.5:1)
         },
         hairline: {
           DEFAULT: "rgba(200, 83, 43, 0.16)", // Pişmiş Toprak kılcal hat

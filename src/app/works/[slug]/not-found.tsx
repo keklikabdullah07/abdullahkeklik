@@ -19,7 +19,7 @@ export default function WorkNotFound() {
         </div>
 
         <div className="space-y-3">
-          <span className="text-xs font-mono text-primary uppercase tracking-widest block">
+          <span className="text-xs font-mono text-primary-hover uppercase tracking-widest block">
             [ HATA 404 ]
           </span>
           <h1 className="text-3xl font-bold font-sans tracking-tight text-ink">Proje bulunamadı</h1>

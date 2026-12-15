@@ -34,7 +34,7 @@ export function GrandFinaleContact() {
         {/* Başlık + Birincil Doğrudan Kanallar */}
         <RevealOnScroll>
           <div className="my-16 md:my-24">
-            <p className="text-sm md:text-base font-mono text-primary uppercase tracking-wider mb-6">
+            <p className="text-sm md:text-base font-mono text-amber uppercase tracking-wider mb-6">
               {t.contact.tagline}
             </p>
 

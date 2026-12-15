@@ -120,7 +120,7 @@ export function CuratedWorks() {
               {/* Sağ: Disiplin, Repo / Canlı bağlantı ve Proje detayı */}
               <div className="order-3 flex items-center gap-3 sm:gap-4 self-end md:self-auto shrink-0">
                 {project.discipline && (
-                  <span className="text-xs font-mono px-2.5 py-1 rounded bg-amber/10 border border-amber/20 text-amber font-medium">
+                  <span className="text-xs font-mono px-2.5 py-1 rounded bg-amber/10 border border-amber/20 text-amber-text font-medium">
                     {project.discipline}
                   </span>
                 )}

@@ -177,7 +177,7 @@ export default async function ProjectDetailPage({ params }: PageProps) {
                     <span className="text-[10px] font-mono text-ink-muted uppercase tracking-widest">
                       TÜR
                     </span>
-                    <p className="text-sm font-sans font-medium text-amber mt-1">
+                    <p className="text-sm font-sans font-medium text-amber-text mt-1">
                       {project.discipline}
                     </p>
                   </div>
@@ -238,7 +238,7 @@ export default async function ProjectDetailPage({ params }: PageProps) {
         <article className="lg:col-span-8 space-y-16">
           {/* Genel Bakış */}
           <section className="space-y-4">
-            <span className="text-xs font-mono text-primary uppercase tracking-widest">
+            <span className="text-xs font-mono text-primary-hover uppercase tracking-widest">
               [ 01 — GENEL BAKIŞ ]
             </span>
             <p className="text-base sm:text-lg text-ink-body font-sans leading-relaxed">
@@ -260,7 +260,7 @@ export default async function ProjectDetailPage({ params }: PageProps) {
           >
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6">
               <div>
-                <span className="text-xs font-mono text-primary uppercase tracking-widest block mb-2">
+                <span className="text-xs font-mono text-primary-hover uppercase tracking-widest block mb-2">
                   SIRADAKİ PROJE [{nextProjectNumber}/{totalProjects}] →
                 </span>
                 <h3 className="text-2xl sm:text-4xl md:text-5xl font-bold tracking-tight text-ink group-hover:text-primary transition-colors font-sans">

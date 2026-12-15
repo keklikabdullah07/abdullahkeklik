@@ -28,6 +28,7 @@ colors:
   primary_active: "#8F3517"
   primary_on_dark: "#FAF6F0"
   amber: "#D88934"             # Mezopotamya Kehribarı (Rozet & Canlı Durum)
+  amber_text: "#85490F"        # Açık zeminde küçük kehribar metin (WCAG AA ≥4.5:1)
   # Sınır
   hairline: "rgba(200, 83, 43, 0.16)" # Pişmiş Toprak kılcal hat
   hairline_warm: "rgba(28, 22, 19, 0.08)" # Sıcak taş ayracı
@@ -35,7 +36,7 @@ colors:
   # Metin
   ink: "#1C1613"               # Başlıklar & Dev İsim (Kavrulmuş Espresso)
   body: "#4A4038"              # Gövde metinleri (Keten Vizonu & Sıcak Kül)
-  body_muted: "#85776B"        # İkincil metinler & Künye (Mineral Taşı)
+  body_muted: "#685B50"        # İkincil metinler & Künye (Mineral Taşı) — WCAG AA ≥4.5:1
   body_disabled: "#A3978B"     # Pasif metinler
   body_on_dark: "#FAF6F0"      # Koyu yüzeyde keten beyazı metin
   # Durum
