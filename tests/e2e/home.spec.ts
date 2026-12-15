@@ -218,7 +218,7 @@ test.describe("Partridge — Müşteri Odaklı Ana Sayfa (Spec 0032)", () => {
     const works = page.getByRole("region", { name: /Projeler/i });
     const firstCaseStudy = works.getByRole("link", { name: /Proje detayı/i }).first();
     await expect(firstCaseStudy).toBeVisible();
-    // Lenis yumuşak kaydırma sürerken tıklama yanlış noktaya düşebilir: önce görünüme al.
+    // Gözlem: kısa showcase'te tıklama flaky idi; önce görünüme alındı. Kök neden kanıtlanmadı.
     await firstCaseStudy.scrollIntoViewIfNeeded();
     const href = await firstCaseStudy.getAttribute("href");
     expect(href).toMatch(/^\/works\/.+/);

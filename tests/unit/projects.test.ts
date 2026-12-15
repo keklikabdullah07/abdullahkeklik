@@ -99,6 +99,39 @@ describe("Vitrin Projeleri Veri Bütünlüğü ve Küratörlü Kaynak Sözleşme
       expect(hostname, `${project.slug} depo adresi olmamalı`).not.toBe("github.com");
       expect(hostname, `${project.slug} depo adresi olmamalı`).not.toBe("gitlab.com");
     }
+
+    // Slug -> canlı adres eşleşmesi küratörlü kayıtla birebir aynı olmalı.
+    const expectedLiveUrls: Record<string, string> = {
+      rehabis: "https://rehabis.abdullahkeklik.com.tr",
+      kresyanimda: "https://kresyanimda.abdullahkeklik.com.tr",
+    };
+
+    for (const project of initialProjects) {
+      expect(project.liveUrl, `${project.slug} liveUrl`).toBe(expectedLiveUrls[project.slug]);
+    }
+  });
+
+  it("her projenin önizleme alt metni tr/en/ku dillerinde boş olmayan metin taşır", () => {
+    for (const project of initialProjects) {
+      const alt = project.previewAlt;
+      expect(alt, `${project.slug} previewAlt`).toBeDefined();
+      if (!alt) continue;
+
+      expect(typeof alt, `${project.slug} previewAlt nesne olmalı`).toBe("object");
+      expect(alt, `${project.slug} previewAlt`).toEqual(
+        expect.objectContaining({
+          tr: expect.stringMatching(/\S/),
+          en: expect.stringMatching(/\S/),
+          ku: expect.stringMatching(/\S/),
+        }),
+      );
+    }
+  });
+
+  it("Kreş Yanımda vitrin etiketi uygulamanın geliştiriliyor olduğunu belirtir", () => {
+    const kres = initialProjects.find((project) => project.slug === "kresyanimda");
+    expect(kres, "kresyanimda kaydı bulunmalı").toBeDefined();
+    expect(kres?.tagline ?? "").toContain("geliştiriliyor");
   });
 
   it("her projenin zorunlu alanları, dili ve etiketleri eksiksiz olmalıdır", () => {

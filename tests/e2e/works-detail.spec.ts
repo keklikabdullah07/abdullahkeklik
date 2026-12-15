@@ -58,7 +58,14 @@ test.describe("Partridge — Proje Sayfası (Spec 0034)", () => {
   test("silinen projeler (/works/chukar-engine, /works/kidscare) 404 döndürür", async ({
     page,
   }) => {
-    for (const slug of ["chukar-engine", "kidscare"]) {
+    for (const slug of [
+      "chukar-engine",
+      "kidscare",
+      "moi-special",
+      "wecan",
+      "ismailportfoy",
+      "bloodseal",
+    ]) {
       const response = await page.goto(`/works/${slug}`);
       expect(response?.status(), `${slug} 404 olmalı`).toBe(404);
     }

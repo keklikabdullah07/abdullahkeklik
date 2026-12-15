@@ -39,7 +39,7 @@ export const initialProjects: Project[] = [
     category: "individual",
     source: "private",
     language: "TypeScript",
-    tagline: "Kreşler için yönetim ve veli iletişim uygulaması",
+    tagline: "Kreşler için yönetim ve veli iletişim uygulaması (geliştiriliyor)",
     description:
       "Yoklama, günlük raporlar, yemek menüsü ve mesajlaşma tek yerde. Kreş yönetimi web panelini, öğretmenler ve veliler mobil uygulamayı kullanacak şekilde tasarlandı. Şu anda geliştiriliyor.",
     tags: ["TypeScript", "NestJS", "Next.js", "React Native", "Prisma"],
