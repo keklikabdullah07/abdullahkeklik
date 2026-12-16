@@ -26,10 +26,13 @@ export default defineConfig({
       use: { ...devices["Desktop Chrome"] },
     },
   ],
-  webServer: {
-    command: `npx next dev -H 127.0.0.1 -p ${E2E_PORT}`,
-    url: BASE_URL,
-    reuseExistingServer: !process.env.CI,
-    timeout: 120000,
-  },
+  // BASE_URL verildiginde sunucu harici olarak calistirilir; webServer tanimlanmaz.
+  webServer: process.env.BASE_URL
+    ? undefined
+    : {
+        command: `npx next dev -H 127.0.0.1 -p ${E2E_PORT}`,
+        url: BASE_URL,
+        reuseExistingServer: !process.env.CI,
+        timeout: 120000,
+      },
 });
