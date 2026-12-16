@@ -78,6 +78,9 @@ case "\${args[0]:-}" in
         exec sleep "$STUB_GUNCELLEME_UYKU"
       fi
       if [[ "\${STUB_GUNCELLEME_BASARISIZ:-0}" == "1" ]]; then exit 1; fi
+      if [[ -n "\${STUB_GUNCELLEME_BASARISIZ_IMAJ:-}" && "$imaj" == "$STUB_GUNCELLEME_BASARISIZ_IMAJ" ]]; then
+        exit 1
+      fi
       printf '%s' "$imaj" > "$STUB_DURUM"
       exit 0
     fi
@@ -113,6 +116,13 @@ exec "${GERCEK_TIMEOUT}" "$@"
 const CURL_VEKILI = `#!/usr/bin/env bash
 printf '%s\\n' "$*" >> "$STUB_CURL_GUNLUK"
 if [[ "\${STUB_CURL_BASARISIZ:-0}" == "1" ]]; then exit 22; fi
+if [[ -n "\${STUB_CURL_BASARISIZ_SAYI:-}" ]]; then
+  sayac=0
+  if [[ -f "$STUB_CURL_SAYAC" ]]; then sayac="$(cat "$STUB_CURL_SAYAC")"; fi
+  sayac=$((sayac + 1))
+  printf '%s' "$sayac" > "$STUB_CURL_SAYAC"
+  if ((sayac <= STUB_CURL_BASARISIZ_SAYI)); then exit 22; fi
+fi
 exit 0
 `;
 
@@ -132,6 +142,7 @@ let serbestYolu = "";
 let uykuYapildiYolu = "";
 let durumSayacYolu = "";
 let timeoutGunluk = "";
+let curlSayacYolu = "";
 
 function vekilYaz(ad: string, icerik: string): void {
   const yol = path.join(binDizini, ad);
@@ -236,6 +247,106 @@ function arsivYaz(uyeler: HamUye[]): Buffer {
   return zlib.gzipSync(hamArsiv(uyeler));
 }
 
+/** Hazır parçalardan (başlık + veri blokları) gzip'li arşiv üretir. */
+function gzipParcalari(parcalar: Buffer[]): Buffer {
+  return zlib.gzipSync(Buffer.concat([...parcalar, Buffer.alloc(1024, 0)]));
+}
+
+/** "%d keyword=value\n" biçiminde tek bir PAX kaydı üretir. */
+function paxKayit(anahtar: string, deger: string): Buffer {
+  const govde = ` ${anahtar}=${deger}\n`;
+  let uzunluk = govde.length + 1;
+  while (String(uzunluk).length + govde.length !== uzunluk) uzunluk += 1;
+  return Buffer.from(`${uzunluk}${govde}`, "ascii");
+}
+
+/** PAX genişletilmiş başlığı (typeflag 'x') ve ardından gelen üyeyi üretir. */
+function paxliGirdi(uye: HamUye, kayitlar: Buffer[]): Buffer {
+  const veri = uye.veri ?? Buffer.from(uye.icerik ?? "", "utf8");
+  const kayitVerisi = Buffer.concat(kayitlar);
+  const paxBaslik = tarBasligi({ ad: "PaxHeaders.0/uye", tur: "x" }, kayitVerisi.length);
+  return Buffer.concat([
+    paxBaslik,
+    blokla(kayitVerisi),
+    tarBasligi(uye, veri.length),
+    blokla(veri),
+  ]);
+}
+
+/** GNU sparse 0.0 PAX kayıtları: depolanan veri küçük, beyan edilen boyut 200 MB. */
+function sparseKayitlari(): Buffer[] {
+  return [
+    paxKayit("GNU.sparse.size", "200000000"),
+    paxKayit("GNU.sparse.numbytes", "5"),
+    paxKayit("GNU.sparse.offset", "0"),
+  ];
+}
+
+// --- Bellek sınırını aşan PAX başlığı: sabit uzunluklu, benzersiz anahtarlı kayıtlar. ---
+const PAX_SABLON = Buffer.from(`115 c00000000=${"x".repeat(100)}\n`, "ascii");
+const PAX_BASLIK_BOYUTU = 300_000_000;
+
+function buyukPaxParcasi(ilkIndis: number, adet: number): Buffer {
+  const parca = Buffer.alloc(adet * PAX_SABLON.length);
+  for (let i = 0; i < adet; i++) {
+    const bas = i * PAX_SABLON.length;
+    PAX_SABLON.copy(parca, bas);
+    let n = ilkIndis + i;
+    for (let h = 7; h >= 0; h--) {
+      parca[bas + 5 + h] = 48 + (n % 10);
+      n = Math.floor(n / 10);
+    }
+  }
+  return parca;
+}
+
+/** ~300 MB'lık geçerli PAX başlığını parça parça üretip gzip'li dosyaya yazar. */
+async function buyukPaxArsiviGz(
+  yol: string,
+  digerParcalar: Buffer[],
+  baslikBoyutu: number = PAX_BASLIK_BOYUTU,
+): Promise<Buffer> {
+  const kayitSayisi = Math.ceil(baslikBoyutu / PAX_SABLON.length);
+  const kayitBoyutu = kayitSayisi * PAX_SABLON.length;
+  const akis = zlib.createGzip({ level: 1 });
+  const dosya = fs.createWriteStream(yol);
+  const bitti = new Promise<void>((cozumle, reddet) => {
+    dosya.on("close", () => cozumle());
+    dosya.on("error", reddet);
+  });
+  akis.pipe(dosya);
+  const yaz = async (veri: Buffer): Promise<void> => {
+    if (!akis.write(veri)) {
+      await new Promise<void>((cozumle) => akis.once("drain", () => cozumle()));
+    }
+  };
+  await yaz(tarBasligi({ ad: "PaxHeaders.0/uye", tur: "x" }, kayitBoyutu));
+  const parcaAdet = 8000;
+  for (let i = 0; i < kayitSayisi; i += parcaAdet) {
+    await yaz(buyukPaxParcasi(i, Math.min(parcaAdet, kayitSayisi - i)));
+  }
+  await yaz(Buffer.alloc((512 - (kayitBoyutu % 512)) % 512, 0));
+  for (const parca of digerParcalar) await yaz(parca);
+  await yaz(Buffer.alloc(1024, 0));
+  akis.end();
+  await bitti;
+  return fs.readFileSync(yol);
+}
+
+/** Geçici kökte sınırdan büyük dosya kaldı mı? */
+function buyukDosyalar(sinir = 1024 * 1024): string[] {
+  const bulunan: string[] = [];
+  const gez = (dizin: string): void => {
+    for (const giris of fs.readdirSync(dizin, { withFileTypes: true })) {
+      const tamYol = path.join(dizin, giris.name);
+      if (giris.isDirectory()) gez(tamYol);
+      else if (fs.statSync(tamYol).size > sinir) bulunan.push(tamYol);
+    }
+  };
+  if (fs.existsSync(geciciKok)) gez(geciciKok);
+  return bulunan;
+}
+
 function gecerliUyeler(): HamUye[] {
   return [
     { ad: "manifest.json", icerik: manifestIcerik() },
@@ -280,6 +391,7 @@ function ortam(ek: Record<string, string>): NodeJS.ProcessEnv {
     STUB_UYKU_YAPILDI: uykuYapildiYolu,
     STUB_DURUM_SAYAC: durumSayacYolu,
     STUB_TIMEOUT_GUNLUK: timeoutGunluk,
+    STUB_CURL_SAYAC: curlSayacYolu,
     ...ek,
   };
 }
@@ -391,6 +503,7 @@ beforeEach(() => {
   uykuYapildiYolu = path.join(dizin, "uyku-yapildi");
   durumSayacYolu = path.join(dizin, "durum-sayaci");
   timeoutGunluk = path.join(dizin, "timeout-cagrilari");
+  curlSayacYolu = path.join(dizin, "curl-sayaci");
   vekilYaz("docker", DOCKER_VEKILI);
   vekilYaz("curl", CURL_VEKILI);
   vekilYaz("timeout", TIMEOUT_VEKILI);
@@ -513,17 +626,18 @@ describe("partridge-deploy.sh — yayın akışı", () => {
     expect(curlSatirlari().length).toBe(1);
   });
 
-  it("sağlık kontrolü başarısızsa 6 ile çıkar ve servis önceki imaja döner", () => {
+  it("sağlık kontrolü hep başarısızsa geri alma da başarısız olur ve 7 ile çıkar", () => {
     const sonuc = calistir(arsivYaz(gecerliUyeler()), { STUB_CURL_BASARISIZ: "1" });
     const guncellemeler = dockerSatirlari().filter((satir) => satir.startsWith("service update"));
 
-    expect(sonuc.status).toBe(6);
-    expect(curlSatirlari().length).toBe(10);
+    expect(sonuc.status).toBe(7);
+    expect(curlSatirlari().length).toBe(20);
     expect(guncellemeler.length).toBe(2);
     expect(guncellemeler[0]).toContain(`--image partridge-app:${SHA}`);
     expect(guncellemeler[1]).toContain(`--image partridge-app:${ONCEKI_SHA}`);
     expect(fs.readFileSync(durumDosyasi, "utf8")).toBe(`partridge-app:${ONCEKI_SHA}`);
-    expect(sonuc.stdout).toContain("GERİ ALMA BAŞARILI");
+    expect(sonuc.stdout).toContain("GERİ ALMA BAŞARISIZ");
+    expect(sonuc.stdout).not.toContain("GERİ ALMA BAŞARILI");
   });
 });
 
@@ -840,9 +954,159 @@ describe("partridge-deploy.sh — dayanıklılık (spec 0037, 2. tur)", () => {
     });
     const guncellemeler = dockerSatirlari().filter((satir) => satir.startsWith("service update"));
 
-    expect(sonuc.status).toBe(6);
+    expect(sonuc.status).toBe(7);
     expect(guncellemeler.length).toBe(2);
     expect(guncellemeler[1]).toContain(`--image partridge-app:${ONCEKI_SHA}`);
-    expect(fs.readFileSync(logYolu, "utf8")).toContain("GERİ ALMA BAŞARILI");
+    expect(fs.readFileSync(logYolu, "utf8")).toContain("GERİ ALMA BAŞARISIZ");
   }, 40000);
+});
+
+describe("partridge-deploy.sh — doğrulayıcı kaynak sınırları (spec 0037, 4. tur)", () => {
+  it("PAX sparse üye: yükleme küçük, beyan 200 MB → 5, load yok, 1 MB üstü çıktı yok", () => {
+    const arsiv = gzipParcalari([
+      paxliGirdi({ ad: BLOB_KATMAN, veri: Buffer.from("abcde", "ascii") }, sparseKayitlari()),
+      ...gecerliUyeler()
+        .filter((uye) => uye.ad !== BLOB_KATMAN)
+        .map(hamGirdi),
+    ]);
+
+    const sonuc = calistir(arsiv);
+
+    expect(sonuc.status).toBe(5);
+    expect(sonuc.stdout).toContain("SPARSE");
+    expect(dockerSatirlari().filter((satir) => satir.startsWith("load"))).toEqual([]);
+    expect(fs.existsSync(yuklenenYolu)).toBe(false);
+    expect(buyukDosyalar()).toEqual([]);
+  }, 30000);
+
+  it("2001 boş üye → 5, load yok", () => {
+    const bosUyeler = Array.from({ length: 2001 }, () => hamGirdi({ ad: "", icerik: "" }));
+    const arsiv = gzipParcalari([...bosUyeler, ...gecerliUyeler().map(hamGirdi)]);
+
+    const sonuc = calistir(arsiv);
+
+    expect(sonuc.status).toBe(5);
+    expect(sonuc.stdout).toContain("MAKS_UYE");
+    expect(dockerSatirlari().filter((satir) => satir.startsWith("load"))).toEqual([]);
+    expect(fs.existsSync(yuklenenYolu)).toBe(false);
+  }, 30000);
+
+  it("bellek sınırını aşan PAX başlığı → 5, load yok", async () => {
+    // Kontrol: aynı kayıt biçimiyle küçük bir PAX başlığı geçerlidir; tek fark boyuttur.
+    const kontrolArsiv = await buyukPaxArsiviGz(
+      path.join(dizin, "kucuk-pax.tar.gz"),
+      gecerliUyeler().map(hamGirdi),
+      1_000_000,
+    );
+    const kontrol = calistir(kontrolArsiv);
+    expect(kontrol.status).toBe(0);
+
+    // Kontrol çalışmasının kayıtları silinir; aşağıdaki iddialar yalnızca büyük arşive bakar.
+    fs.rmSync(dockerGunluk, { force: true });
+    fs.rmSync(yuklenenYolu, { force: true });
+
+    const arsiv = await buyukPaxArsiviGz(
+      path.join(dizin, "buyuk-pax.tar.gz"),
+      gecerliUyeler().map(hamGirdi),
+    );
+
+    // Yükleme küçüktür: PARTRIDGE_MAX_GZ reddetme nedeni olmamalı.
+    expect(arsiv.length).toBeLessThan(64 * 1024 * 1024);
+
+    const sonuc = calistir(arsiv);
+
+    expect(sonuc.status).toBe(5);
+    expect(dockerSatirlari().filter((satir) => satir.startsWith("load"))).toEqual([]);
+    expect(fs.existsSync(yuklenenYolu)).toBe(false);
+    expect(buyukDosyalar()).toEqual([]);
+  }, 30000);
+
+  it("mutlu yol kaynak sınırları altında da geçer", () => {
+    const sonuc = calistir(arsivYaz(gecerliUyeler()));
+
+    expect(sonuc.status).toBe(0);
+    expect(
+      yuklenenUyeler()
+        .map((uye) => uye.ad)
+        .sort(),
+    ).toEqual([BLOB_KATMAN, BLOB_YAPILANDIRMA, "manifest.json"].sort());
+  });
+});
+
+describe("partridge-deploy.sh — dürüst geri alma raporlaması (spec 0037, 4. tur)", () => {
+  it("yeni imajda curl başarısız, geri almadan sonra sağlık geçerse 6 ve başarı satırı", () => {
+    const sonuc = calistir(arsivYaz(gecerliUyeler()), { STUB_CURL_BASARISIZ_SAYI: "10" });
+    const guncellemeler = dockerSatirlari().filter((satir) => satir.startsWith("service update"));
+
+    expect(sonuc.status).toBe(6);
+    expect(curlSatirlari().length).toBe(11);
+    expect(guncellemeler.length).toBe(2);
+    expect(guncellemeler[1]).toContain(`--image partridge-app:${ONCEKI_SHA}`);
+    expect(fs.readFileSync(durumDosyasi, "utf8")).toBe(`partridge-app:${ONCEKI_SHA}`);
+    expect(sonuc.stdout).toContain("GERİ ALMA BAŞARILI");
+  }, 30000);
+
+  it("curl hep başarısızsa 7 ve başarısızlık satırı", () => {
+    const sonuc = calistir(arsivYaz(gecerliUyeler()), { STUB_CURL_BASARISIZ: "1" });
+
+    expect(sonuc.status).toBe(7);
+    expect(curlSatirlari().length).toBe(20);
+    expect(sonuc.stdout).toContain("GERİ ALMA BAŞARISIZ");
+    expect(sonuc.stdout).not.toContain("GERİ ALMA BAŞARILI");
+  }, 30000);
+
+  it("geri alma güncellemesi hata verirse 7", () => {
+    const sonuc = calistir(arsivYaz(gecerliUyeler()), {
+      STUB_CURL_BASARISIZ: "1",
+      STUB_GUNCELLEME_BASARISIZ_IMAJ: `partridge-app:${ONCEKI_SHA}`,
+    });
+    const guncellemeler = dockerSatirlari().filter((satir) => satir.startsWith("service update"));
+
+    expect(sonuc.status).toBe(7);
+    expect(curlSatirlari().length).toBe(10);
+    expect(guncellemeler.length).toBe(2);
+    expect(sonuc.stdout).toContain("geri alma komutu hata verdi");
+    expect(sonuc.stdout).not.toContain("GERİ ALMA BAŞARILI");
+  }, 30000);
+});
+
+describe("partridge-deploy.sh — canlı commit rollback_completed (spec 0037, 4. tur)", () => {
+  it("canlı commit dalında rollback_completed kabul edilir", () => {
+    fs.writeFileSync(durumDosyasi, `${BEKLENEN_ETIKET}@sha256:${"f".repeat(64)}`);
+
+    const sonuc = calistir(arsivYaz(gecerliUyeler()), {
+      STUB_GUNCELLEME_DURUMLARI: "rollback_completed",
+    });
+    const satirlar = dockerSatirlari();
+
+    expect(sonuc.status).toBe(0);
+    expect(sonuc.stdout).toContain(`ZATEN YAYINDA: ${SHA}`);
+    expect(satirlar.filter((satir) => satir.startsWith("load"))).toEqual([]);
+    expect(satirlar.filter((satir) => satir.startsWith("service update"))).toEqual([]);
+    expect(curlSatirlari().length).toBe(1);
+  });
+
+  it("canlı commit dalında rollback_completed olsa da sağlık kontrolü uygulanır", () => {
+    fs.writeFileSync(durumDosyasi, `${BEKLENEN_ETIKET}@sha256:${"f".repeat(64)}`);
+
+    const sonuc = calistir(arsivYaz(gecerliUyeler()), {
+      STUB_GUNCELLEME_DURUMLARI: "rollback_completed",
+      STUB_CURL_BASARISIZ: "1",
+    });
+
+    expect(sonuc.status).toBe(6);
+    expect(curlSatirlari().length).toBe(10);
+    expect(dockerSatirlari().filter((satir) => satir.startsWith("service update"))).toEqual([]);
+    expect(sonuc.stdout).not.toContain("GERİ ALMA");
+  });
+
+  it("normal yolda rollback_completed reddedilir ve geri alma yapılır", () => {
+    const sonuc = calistir(arsivYaz(gecerliUyeler()), {
+      STUB_GUNCELLEME_DURUMLARI: "rollback_completed",
+    });
+
+    expect(sonuc.status).toBe(6);
+    expect(okunanDurumSayisi()).toBe(1);
+    expect(sonuc.stdout).toContain("GERİ ALMA BAŞARILI");
+  }, 30000);
 });

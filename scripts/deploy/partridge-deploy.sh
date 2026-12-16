@@ -43,6 +43,7 @@ etiket_ayikla() {
 # Servis imajı beklenen etiketle başlıyor mu ve güncelleme durumu sağlıklı mı?
 sirket_dogrula() {
   local beklenen="$1"
+  local canli="${2:-}"
   local imaj durum deneme
   if ! imaj="$(docker service inspect --format '{{.Spec.TaskTemplate.ContainerSpec.Image}}' "$SERVIS")"; then
     yaz "DOĞRULAMA: servis bilgisi okunamadı."
@@ -61,6 +62,15 @@ sirket_dogrula() {
     case "$durum" in
       completed | none)
         return 0
+        ;;
+      rollback_completed)
+        # Yalnızca canlı commit dalında (ONCEKI == ETIKET) kabul edilir.
+        if [[ "$canli" == "canli" ]]; then
+          yaz "DOĞRULAMA: canlı commit dalında rollback_completed kabul edildi."
+          return 0
+        fi
+        yaz "DOĞRULAMA: güncelleme durumu kabul edilemez: $durum"
+        return 1
         ;;
       rollback_* | paused)
         yaz "DOĞRULAMA: güncelleme durumu kabul edilemez: $durum"
@@ -95,17 +105,31 @@ saglik_kontrolu() {
 geri_al() {
   local sonra
   # Zaman aşımından sonra servis durumu belirsizdir; önceki imaj her zaman yeniden gönderilir.
-  if timeout "$GUNCELLE_SN" docker service update --quiet --detach=false --image "$ONCEKI" --update-order start-first --update-failure-action rollback "$SERVIS"; then
-    sonra="$(docker service inspect --format '{{.Spec.TaskTemplate.ContainerSpec.Image}}' "$SERVIS" 2>/dev/null || true)"
-    if [[ "$sonra" == "$ONCEKI"* ]]; then
-      yaz "GERİ ALMA BAŞARILI: servis önceki imaja döndü."
-    else
-      yaz "GERİ ALMA BAŞARISIZ: servis önceki imaja dönmedi."
-    fi
-  else
+  if ! timeout "$GUNCELLE_SN" docker service update --quiet --detach=false --image "$ONCEKI" --update-order start-first --update-failure-action rollback "$SERVIS"; then
     yaz "GERİ ALMA BAŞARISIZ: geri alma komutu hata verdi."
+    return 1
   fi
+  sonra="$(docker service inspect --format '{{.Spec.TaskTemplate.ContainerSpec.Image}}' "$SERVIS" 2>/dev/null || true)"
+  if [[ "$sonra" != "$ONCEKI"* ]]; then
+    yaz "GERİ ALMA BAŞARISIZ: servis önceki imaja dönmedi."
+    return 1
+  fi
+  if ! saglik_kontrolu; then
+    yaz "GERİ ALMA BAŞARISIZ: geri alma sonrası sağlık kontrolü başarısız."
+    return 1
+  fi
+  yaz "GERİ ALMA BAŞARILI: servis önceki imaja döndü ve sağlık kontrolü geçti."
   return 0
+}
+
+# geri_al'ı çağırır; başarılıysa 6, başarısızsa 7 ile çıkar (set -e erken bitirmesin).
+geri_al_ve_cik() {
+  local durum=0
+  geri_al || durum=$?
+  if ((durum == 0)); then
+    exit 6
+  fi
+  exit 7
 }
 
 # Eski 40 haneli etiketleri siler; hatalar deploy'u asla bozmaz.
@@ -211,12 +235,18 @@ ana() {
   #    python3 yüklenen arşivi okur, doğrular ve YALNIZCA başvurulan blob'ları ile
   #    üretilmiş manifest.json'u içeren YENİ bir arşiv yazar; docker yalnızca onu görür.
   local dogrulama_cikti
-  if ! dogrulama_cikti="$(python3 -I - "$TAR" "$ETIKET" "$YENI_TAR" 2>&1 <<'PY'
+  local dogrulama_durum=0
+  dogrulama_cikti="$(python3 -I - "$TAR" "$ETIKET" "$YENI_TAR" 2>&1 <<'PY'
 import io
 import json
 import re
+import resource
 import sys
 import tarfile
+
+# Doğrulayıcı kaynak sınırları: bellek 256 MiB, CPU 120 sn (soft = hard).
+resource.setrlimit(resource.RLIMIT_AS, (256 * 1024 * 1024, 256 * 1024 * 1024))
+resource.setrlimit(resource.RLIMIT_CPU, (120, 120))
 
 yol = sys.argv[1]
 beklenen = sys.argv[2]
@@ -225,6 +255,7 @@ ima, sha = beklenen.split(":", 1)
 kok = "docker.io/library/" + ima + ":" + sha
 IZLENEN = ("manifest.json", "index.json", "repositories")
 MAKS_UYE = 8 * 1024 * 1024
+MAKS_UYE_SAYISI = 2000
 BLOB_DESEN = re.compile(r"blobs/sha256/[0-9a-f]{64}")
 
 
@@ -264,7 +295,15 @@ def calistir():
         hata("tar açılamadı: %s" % hata_)
 
     with arsiv:
+        uye_sayaci = 0
         for uye in arsiv:
+            # Her üye sayılır (boş ve yinelenen adlar dahil); sınır aşımı ve seyrek
+            # (sparse) üyeler docker load'dan ÖNCE reddedilir.
+            uye_sayaci += 1
+            if uye_sayaci > MAKS_UYE_SAYISI:
+                hata("MAKS_UYE aşıldı: en çok %d üye" % MAKS_UYE_SAYISI)
+            if uye.issparse():
+                hata("seyrek (SPARSE) üye reddedildi: %s" % uye.name)
             ad = normalize(uye.name)
             if not ad:
                 continue
@@ -381,7 +420,9 @@ except BaseException as hata_:
     sys.stderr.write("beklenmeyen hata: %s\n" % (hata_,))
     sys.exit(1)
 PY
-  )"; then
+  )" || dogrulama_durum=$?
+  # Sinyalle öldürülen python (128+N) dahil her hata 5 ile sonuçlanır.
+  if ((dogrulama_durum != 0)); then
     yaz "HATA: arşiv doğrulaması başarısız: $dogrulama_cikti"
     exit 5
   fi
@@ -403,7 +444,7 @@ PY
 
   # 9) Aynı commit zaten yayındaysa (digest yok sayılır) yükleme ve güncelleme yapılmaz.
   if [[ "${ONCEKI%%@*}" == "$ETIKET" ]]; then
-    if ! sirket_dogrula "$ETIKET"; then
+    if ! sirket_dogrula "$ETIKET" canli; then
       yaz "HATA: servis doğrulaması başarısız."
       exit 6
     fi
@@ -426,20 +467,17 @@ PY
   fi
   if ! timeout "$GUNCELLE_SN" docker service update --quiet --detach=false --image "$ETIKET" --update-order start-first --update-failure-action rollback "$SERVIS"; then
     yaz "HATA: servis güncellemesi başarısız."
-    geri_al
-    exit 6
+    geri_al_ve_cik
   fi
 
   # 11) Doğrulama ve sağlık kontrolü.
   if ! sirket_dogrula "$ETIKET"; then
     yaz "HATA: servis doğrulaması başarısız."
-    geri_al
-    exit 6
+    geri_al_ve_cik
   fi
   if ! saglik_kontrolu; then
     yaz "HATA: sağlık kontrolü başarısız."
-    geri_al
-    exit 6
+    geri_al_ve_cik
   fi
 
   # 12) Eski etiketlerin temizliği (asla deploy'u bozmaz).
