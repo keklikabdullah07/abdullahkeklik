@@ -35,6 +35,7 @@ describe("EditorialBio Component (Spec 0032 — tek About & Expertise bölümü)
       "TypeScript",
       "React",
       "Next.js",
+      "React Native",
       "Node.js",
       "NestJS",
       "PostgreSQL",

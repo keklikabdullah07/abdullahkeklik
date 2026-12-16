@@ -7,6 +7,7 @@ const stack: string[] = [
   "TypeScript",
   "React",
   "Next.js",
+  "React Native",
   "Node.js",
   "NestJS",
   "PostgreSQL",
