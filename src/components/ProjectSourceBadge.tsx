@@ -18,7 +18,7 @@ const SOURCE_META: Record<ProjectSource, { icon: LucideIcon; labelKey: ProjectSo
 };
 
 /**
- * Kaynak rozeti: GitHub / GitLab / Kurumsal · NDA.
+ * Kaynak rozeti: GitHub / GitLab / Özel proje.
  * Yerelleştirilmiş etiket + dekoratif ikon; metin kontrastı WCAG AA uyumludur.
  */
 export function ProjectSourceBadge({ source, className = "" }: ProjectSourceBadgeProps) {

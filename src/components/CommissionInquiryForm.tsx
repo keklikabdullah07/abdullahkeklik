@@ -1,6 +1,7 @@
 "use client";
 
 import { useI18n } from "@/context/LanguageContext";
+import { SITE_URL } from "@/lib/site";
 import { ArrowUpRight, Mail, MessageSquare, Send } from "lucide-react";
 import type React from "react";
 import { useState } from "react";
@@ -33,8 +34,7 @@ export function CommissionInquiryForm() {
     e.preventDefault();
     if (!validate()) return;
 
-    const siteUrl = "https://abdullahkeklik.dev";
-    const textPayload = `*PARTRIDGE // ${t.contactForm.templateRequestTitle}*\n\n*${t.contactForm.templateFromLabel}:* ${name.trim()}\n*${t.contactForm.templateContactLabel}:* ${contact.trim()}\n\n*${t.contactForm.templateMessageLabel}:*\n${message.trim() || t.contactForm.templateDefaultMessage}\n\n_${siteUrl} ${t.contactForm.templateSentVia}_`;
+    const textPayload = `*PARTRIDGE // ${t.contactForm.templateRequestTitle}*\n\n*${t.contactForm.templateFromLabel}:* ${name.trim()}\n*${t.contactForm.templateContactLabel}:* ${contact.trim()}\n\n*${t.contactForm.templateMessageLabel}:*\n${message.trim() || t.contactForm.templateDefaultMessage}\n\n_${SITE_URL} ${t.contactForm.templateSentVia}_`;
 
     window.open(
       `https://wa.me/905531675669?text=${encodeURIComponent(textPayload)}`,
@@ -54,13 +54,13 @@ export function CommissionInquiryForm() {
   };
 
   return (
-    <div className="w-full max-w-4xl mx-auto my-12 bg-surface/40 border border-white/10 rounded-xl p-6 sm:p-10 backdrop-blur-md shadow-2xl relative overflow-hidden">
+    <div className="w-full max-w-4xl mx-auto my-12 bg-white/5 border border-white/10 rounded-xl p-6 sm:p-10 backdrop-blur-md shadow-2xl relative overflow-hidden">
       {/* İnce Taktil Üst Hat */}
       <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-transparent via-primary/50 to-transparent" />
 
       {/* Başlık ve Editoryal Künye */}
       <div className="mb-8 border-b border-white/10 pb-6">
-        <div className="text-[11px] font-mono uppercase tracking-widest text-primary font-semibold mb-2">
+        <div className="text-[11px] font-mono uppercase tracking-widest text-amber font-semibold mb-2">
           {t.contactForm.badge}
         </div>
         <h3 className="text-2xl sm:text-3xl font-bold tracking-tight text-canvas font-sans">
@@ -79,7 +79,7 @@ export function CommissionInquiryForm() {
               htmlFor="inquiry-name"
               className="block text-xs font-mono uppercase tracking-wider text-canvas/80"
             >
-              {t.contactForm.nameLabel} <span className="text-primary">*</span>
+              {t.contactForm.nameLabel} <span className="text-amber">*</span>
             </label>
             <input
               id="inquiry-name"
@@ -92,7 +92,7 @@ export function CommissionInquiryForm() {
                 if (errorMessage) setErrorMessage(null);
               }}
               placeholder={t.contactForm.namePlaceholder}
-              className={`w-full bg-white/5 border border-white/15 focus:border-primary focus:bg-white/[0.08] text-canvas rounded-md px-4 py-3 text-sm font-sans placeholder:text-canvas/30 transition-all duration-200 ${FOCUS_RING}`}
+              className={`w-full bg-white/5 border border-white/15 focus:border-primary focus:bg-white/[0.08] text-canvas rounded-md px-4 py-3 text-sm font-sans placeholder:text-canvas/60 transition-all duration-200 ${FOCUS_RING}`}
             />
           </div>
 
@@ -101,7 +101,7 @@ export function CommissionInquiryForm() {
               htmlFor="inquiry-contact"
               className="block text-xs font-mono uppercase tracking-wider text-canvas/80"
             >
-              {t.contactForm.contactLabel} <span className="text-primary">*</span>
+              {t.contactForm.contactLabel} <span className="text-amber">*</span>
             </label>
             <input
               id="inquiry-contact"
@@ -114,7 +114,7 @@ export function CommissionInquiryForm() {
                 if (errorMessage) setErrorMessage(null);
               }}
               placeholder={t.contactForm.contactPlaceholder}
-              className={`w-full bg-white/5 border border-white/15 focus:border-primary focus:bg-white/[0.08] text-canvas rounded-md px-4 py-3 text-sm font-sans placeholder:text-canvas/30 transition-all duration-200 ${FOCUS_RING}`}
+              className={`w-full bg-white/5 border border-white/15 focus:border-primary focus:bg-white/[0.08] text-canvas rounded-md px-4 py-3 text-sm font-sans placeholder:text-canvas/60 transition-all duration-200 ${FOCUS_RING}`}
             />
           </div>
         </div>
@@ -133,7 +133,7 @@ export function CommissionInquiryForm() {
             value={message}
             onChange={(e) => setMessage(e.target.value)}
             placeholder={t.contactForm.messagePlaceholder}
-            className={`w-full bg-white/5 border border-white/15 focus:border-primary focus:bg-white/[0.08] text-canvas rounded-md p-4 text-sm font-sans placeholder:text-canvas/30 transition-all duration-200 resize-y ${FOCUS_RING}`}
+            className={`w-full bg-white/5 border border-white/15 focus:border-primary focus:bg-white/[0.08] text-canvas rounded-md p-4 text-sm font-sans placeholder:text-canvas/60 transition-all duration-200 resize-y ${FOCUS_RING}`}
           />
         </div>
 
@@ -166,7 +166,7 @@ export function CommissionInquiryForm() {
             onClick={handleEmailSubmit}
             className={`flex-1 sm:flex-none inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-md bg-white/10 hover:bg-white/15 active:bg-white/20 border border-white/20 text-canvas font-mono text-xs uppercase tracking-wider font-semibold transition-all duration-200 active:translate-y-[1px] ${FOCUS_RING}`}
           >
-            <Mail className="w-4 h-4 text-primary" />
+            <Mail className="w-4 h-4 text-amber" />
             <span>{t.contactForm.submitEmail}</span>
             <Send className="w-3.5 h-3.5 opacity-80" />
           </button>

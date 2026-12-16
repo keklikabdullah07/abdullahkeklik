@@ -22,19 +22,33 @@ describe("EditorialBio Component (Spec 0032 — tek About & Expertise bölümü)
     expect(bioSource).toMatch(/<section\s+id="about"/);
   });
 
-  it("manifesto uzmanlık özeti bio bölümüne katılmıştır", () => {
-    expect(bioSource).toContain("t.bio.expertiseBadge");
-    expect(bioSource).toContain("t.bio.expertiseTitle");
-    // Disiplin başlıkları dinamik anahtarla locale'den okunur
-    expect(bioSource).toContain("t.bio[disc.titleKey]");
-    expect(bioSource).toContain("t.bio[disc.subtitleKey]");
-    for (const key of [
-      "discipline1Title",
-      "discipline2Title",
-      "discipline3Title",
-      "discipline4Title",
+  it("bio bölümü yalın bir yapı taşır: künye, başlık, tanıtım ve düz teknoloji listesi (Spec 0034)", () => {
+    expect(bioSource).toContain("t.bio.sectionBadge");
+    expect(bioSource).toContain("t.bio.title");
+    expect(bioSource).toContain("t.bio.intro");
+    expect(bioSource).toContain("t.bio.stackTitle");
+    // Yığın başlığı h3 olmalı
+    expect(bioSource).toMatch(/<h3[\s\S]*?\{t\.bio\.stackTitle\}/);
+
+    // Tek ve düz bir chip listesi
+    for (const chip of [
+      "TypeScript",
+      "React",
+      "Next.js",
+      "React Native",
+      "Node.js",
+      "NestJS",
+      "PostgreSQL",
+      "C#",
+      ".NET",
+      "Angular",
     ]) {
-      expect(bioSource, `${key} tanımı eksik`).toContain(`"${key}"`);
+      expect(bioSource, `${chip} çip eksik`).toContain(`"${chip}"`);
+    }
+
+    // Spec 0034: disiplin / prensip / kilometre taşı / alıntı / anlatı kaldırıldı
+    for (const removed of ["discipline", "principle", "milestone", "t.bio.quote", "narrative"]) {
+      expect(bioSource, `${removed} kalmamalı`).not.toContain(removed);
     }
     // Eski manifesto bileşeni import edilmemeli
     expect(bioSource).not.toContain("TypographicManifesto");

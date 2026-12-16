@@ -1,25 +1,18 @@
 import robots from "@/app/robots";
 import sitemap from "@/app/sitemap";
-import {
-  getAllProjects,
-  getFilteredProjects,
-  getNextProject,
-  getProjectBySlug,
-  getProjectCounts,
-  isSystemsProject,
-} from "@/services/projectService";
-import { describe, expect, it } from "vitest";
+import { getAllProjects, getNextProject, getProjectBySlug } from "@/services/projectService";
+import { describe, expect, it, vi } from "vitest";
 
 describe("SOLID Refactoring & ProjectService Layer", () => {
   it("getAllProjects tüm vitrin projelerini eksiksiz döner", () => {
     const projects = getAllProjects();
-    expect(projects.length).toBeGreaterThanOrEqual(5);
+    expect(projects.length).toBe(2);
   });
 
   it("getProjectBySlug geçerli slug için doğru projeyi bulur", () => {
-    const chukar = getProjectBySlug("chukar-engine");
-    expect(chukar).toBeDefined();
-    expect(chukar?.title).toBe("Chukar High-Speed Engine");
+    const rehabis = getProjectBySlug("rehabis");
+    expect(rehabis).toBeDefined();
+    expect(rehabis?.title).toBe("Rehabis");
 
     const nonExistent = getProjectBySlug("non-existent-slug");
     expect(nonExistent).toBeUndefined();
@@ -39,34 +32,6 @@ describe("SOLID Refactoring & ProjectService Layer", () => {
     const { project: wrappedProject, nextIndex: wrappedIndex } = getNextProject(lastSlug);
     expect(wrappedProject.slug).toBe(projects[0].slug);
     expect(wrappedIndex).toBe(1);
-  });
-
-  it("isSystemsProject sınıflandırması OCP kuralına uygun çalışır", () => {
-    const chukar = getProjectBySlug("chukar-engine");
-    const bloodseal = getProjectBySlug("bloodseal");
-    const kidscare = getProjectBySlug("kidscare");
-
-    expect(chukar).toBeDefined();
-    expect(bloodseal).toBeDefined();
-    expect(kidscare).toBeDefined();
-
-    if (chukar && bloodseal && kidscare) {
-      expect(isSystemsProject(chukar)).toBe(true);
-      expect(isSystemsProject(bloodseal)).toBe(true);
-      expect(isSystemsProject(kidscare)).toBe(false);
-    }
-  });
-
-  it("getFilteredProjects ve getProjectCounts tutarlı sayılar üretir", () => {
-    const counts = getProjectCounts();
-    const all = getFilteredProjects("all");
-    const systems = getFilteredProjects("systems");
-    const web = getFilteredProjects("web");
-
-    expect(all.length).toBe(counts.all);
-    expect(systems.length).toBe(counts.systems);
-    expect(web.length).toBe(counts.web);
-    expect(counts.systems + counts.web).toBe(counts.all);
   });
 });
 
@@ -91,6 +56,28 @@ describe("SEO - Robots & Sitemap Generation", () => {
       const projectRoute = routes.find((r) => r.url.endsWith(`/works/${project.slug}`));
       expect(projectRoute).toBeDefined();
       expect(projectRoute?.priority).toBe(0.8);
+    }
+  });
+
+  it("env tanımsızken sitemap ve robots URL'leri https://abdullahkeklik.com.tr ile başlar", async () => {
+    vi.resetModules();
+    vi.stubEnv("NEXT_PUBLIC_SITE_URL", "");
+
+    try {
+      const { SITE_URL } = await import("@/lib/site");
+      const { default: freshSitemap } = await import("@/app/sitemap");
+      const { default: freshRobots } = await import("@/app/robots");
+
+      expect(SITE_URL).toBe("https://abdullahkeklik.com.tr");
+
+      for (const route of freshSitemap()) {
+        expect(route.url.startsWith("https://abdullahkeklik.com.tr")).toBe(true);
+      }
+
+      expect(String(freshRobots().sitemap).startsWith("https://abdullahkeklik.com.tr")).toBe(true);
+    } finally {
+      vi.unstubAllEnvs();
+      vi.resetModules();
     }
   });
 });

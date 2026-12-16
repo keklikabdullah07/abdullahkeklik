@@ -58,9 +58,22 @@ describe("Müşteri Odaklı İletişim & Talep Formu (Spec 0032)", () => {
     expect(formSource).toContain("mailto:keklikabdullah07@gmail.com");
   });
 
-  it("gönderim şablonlarında abdullahkeklik.dev geçer, .com alan adı kalmaz", () => {
-    expect(formSource).toContain("abdullahkeklik.dev");
-    expect(formSource).not.toContain("abdullahkeklik.com");
+  it("gönderim şablonu SITE_URL kullanır ve src altında abdullahkeklik.dev kalmaz", () => {
+    expect(formSource).toContain("SITE_URL");
+
+    const srcRoot = path.resolve(process.cwd(), "src");
+    const collect = (dir: string): string[] =>
+      fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+        const full = path.join(dir, entry.name);
+        return entry.isDirectory() ? collect(full) : [full];
+      });
+
+    const files = collect(srcRoot);
+    expect(files.length).toBeGreaterThan(0);
+
+    for (const file of files) {
+      expect(fs.readFileSync(file, "utf-8"), file).not.toContain("abdullahkeklik.dev");
+    }
   });
 
   it("i18n sözlüklerinde contactForm anahtarları eksiksiz yer alır", () => {

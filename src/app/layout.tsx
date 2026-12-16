@@ -1,5 +1,7 @@
+import { SkipLink } from "@/components/SkipLink";
 import { SmoothScrollProvider } from "@/components/SmoothScrollProvider";
 import { LanguageProvider } from "@/context/LanguageContext";
+import { SITE_URL } from "@/lib/site";
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
@@ -48,28 +50,23 @@ const inter = localFont({
   display: "swap",
 });
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://abdullahkeklik.dev";
-
 export const metadata: Metadata = {
-  metadataBase: new URL(siteUrl),
+  metadataBase: new URL(SITE_URL),
   title: {
-    default: "Abdullah Keklik — Creative Technologist & Digital Studio",
+    default: "Abdullah Keklik — Full-Stack Geliştirici",
     template: "%s · Abdullah Keklik",
   },
   description:
-    "Mezopotamya'nın sakin mimarisi ve modern web mühendisliğiyle şekillenen editoryal portfolyo.",
+    "Web siteleri ve uygulamalar geliştiren full-stack geliştirici Abdullah Keklik'in projeleri ve iletişim bilgileri.",
   keywords: [
     "Abdullah Keklik",
-    "Creative Technologist",
-    "Full-Stack Engineer",
-    "Rust",
+    "Full-Stack Geliştirici",
+    "Web Geliştirici",
     "TypeScript",
     "Next.js",
-    "Tailwind CSS",
-    "Awwwards",
-    "Editoryal Tasarım",
+    "React",
   ],
-  authors: [{ name: "Abdullah Keklik", url: siteUrl }],
+  authors: [{ name: "Abdullah Keklik", url: SITE_URL }],
   creator: "Abdullah Keklik",
   alternates: {
     canonical: "/",
@@ -77,25 +74,25 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     locale: "tr_TR",
-    url: siteUrl,
-    siteName: "Abdullah Keklik — Digital Studio",
-    title: "Abdullah Keklik — Creative Technologist & Digital Studio",
+    url: SITE_URL,
+    siteName: "Abdullah Keklik",
+    title: "Abdullah Keklik — Full-Stack Geliştirici",
     description:
-      "Mezopotamya'nın sakin mimarisi ve modern web mühendisliğiyle şekillenen editoryal portfolyo.",
+      "Web siteleri ve uygulamalar geliştiren full-stack geliştirici Abdullah Keklik'in projeleri ve iletişim bilgileri.",
     images: [
       {
         url: "/logo-monogram-ar.png",
         width: 1200,
         height: 630,
-        alt: "Abdullah Keklik — Creative Technologist",
+        alt: "Abdullah Keklik",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Abdullah Keklik — Creative Technologist & Digital Studio",
+    title: "Abdullah Keklik — Full-Stack Geliştirici",
     description:
-      "Mezopotamya'nın sakin mimarisi ve modern web mühendisliğiyle şekillenen editoryal portfolyo.",
+      "Web siteleri ve uygulamalar geliştiren full-stack geliştirici Abdullah Keklik'in projeleri ve iletişim bilgileri.",
     images: ["/logo-monogram-ar.png"],
     creator: "@keklikabdullah",
   },
@@ -117,18 +114,18 @@ const jsonLd = {
   "@graph": [
     {
       "@type": "Person",
-      "@id": `${siteUrl}/#person`,
+      "@id": `${SITE_URL}/#person`,
       name: "Abdullah Keklik",
-      jobTitle: "Creative Technologist & Full-Stack Engineer",
-      url: siteUrl,
-      image: `${siteUrl}/logo-monogram-ar.png`,
+      jobTitle: "Full-Stack Developer",
+      url: SITE_URL,
+      image: `${SITE_URL}/logo-monogram-ar.png`,
       sameAs: [
         "https://github.com/keklikabdullah07",
         "https://gitlab.com/keklikabdullah07",
         "https://www.linkedin.com/in/keklikabdullah/",
       ],
       description:
-        "Full-stack mühendisliği, sistem mimarisi ve Awwwards kalitesinde editoryal web deneyimleri üreten bağımsız yaratıcı teknolojist.",
+        "Web siteleri ve uygulamalar geliştiren full-stack geliştirici Abdullah Keklik'in projeleri ve iletişim bilgileri.",
       address: {
         "@type": "PostalAddress",
         addressLocality: "Şanlıurfa",
@@ -137,11 +134,11 @@ const jsonLd = {
     },
     {
       "@type": "WebSite",
-      "@id": `${siteUrl}/#website`,
-      url: siteUrl,
+      "@id": `${SITE_URL}/#website`,
+      url: SITE_URL,
       name: "Abdullah Keklik",
       publisher: {
-        "@id": `${siteUrl}/#person`,
+        "@id": `${SITE_URL}/#person`,
       },
     },
   ],
@@ -167,12 +164,7 @@ export default function RootLayout({
         />
         <LanguageProvider>
           <SmoothScrollProvider>
-            <a
-              href="#main-content"
-              className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:px-4 focus:py-2 focus:bg-neutral-900 focus:text-white focus:rounded"
-            >
-              Doğrudan ana içeriğe geç
-            </a>
+            <SkipLink />
             {children}
           </SmoothScrollProvider>
         </LanguageProvider>

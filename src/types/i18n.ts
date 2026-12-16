@@ -1,6 +1,13 @@
 export type SupportedLocale = "tr" | "en" | "ku";
 
 export interface TranslationDictionary {
+  a11y: {
+    skipLink: string;
+    medallionLabel: string;
+    medallionToggle: string;
+    monogramAlt: string;
+    emblemAlt: string;
+  };
   header: {
     discipline: string;
     navLabel: string;
@@ -20,9 +27,6 @@ export interface TranslationDictionary {
     sectionBadge: string;
     title: string;
     subtitle: string;
-    tabAll: string;
-    tabSystems: string;
-    tabWeb: string;
     caseStudyTitle: string;
     repoLabel: string;
     sourceGithub: string;
@@ -36,50 +40,12 @@ export interface TranslationDictionary {
   };
   bio: {
     sectionBadge: string;
-    title1: string;
-    title2: string;
-    subtitle: string;
-    quote: string;
-    quoteHighlight: string;
-    narrativeP1: string;
-    narrativeP2: string;
-    narrativeFocus: string;
-    expertiseBadge: string;
-    expertiseTitle: string;
-    discipline1Title: string;
-    discipline1Subtitle: string;
-    discipline2Title: string;
-    discipline2Subtitle: string;
-    discipline3Title: string;
-    discipline3Subtitle: string;
-    discipline4Title: string;
-    discipline4Subtitle: string;
-    principlesBadge: string;
-    principlesTitle: string;
-    principle1Title: string;
-    principle1Subtitle: string;
-    principle1Desc: string;
-    principle2Title: string;
-    principle2Subtitle: string;
-    principle2Desc: string;
-    principle3Title: string;
-    principle3Subtitle: string;
-    principle3Desc: string;
-    timelineBadge: string;
-    timelineTitle: string;
-    milestone1Role: string;
-    milestone1Org: string;
-    milestone1Desc: string;
-    milestone2Role: string;
-    milestone2Org: string;
-    milestone2Desc: string;
-    milestone3Role: string;
-    milestone3Org: string;
-    milestone3Desc: string;
+    title: string;
+    intro: string;
+    stackTitle: string;
   };
   contact: {
     sectionBadge: string;
-    statusBadge: string;
     tagline: string;
     headline1: string;
     headline2: string;
@@ -87,7 +53,22 @@ export interface TranslationDictionary {
     sendEmail: string;
     footerTitle: string;
     footerLoc: string;
-    footerPatience: string;
+  };
+  projectDetail: {
+    back: string;
+    project: string;
+    homeLabel: string;
+    client: string;
+    year: string;
+    type: string;
+    technologies: string;
+    visitSite: string;
+    sourceCode: string;
+    overview: string;
+    next: string;
+    notFoundBadge: string;
+    notFoundTitle: string;
+    notFoundText: string;
   };
   contactForm: {
     badge: string;

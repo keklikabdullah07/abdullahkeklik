@@ -1,8 +1,9 @@
 import { initialProjects } from "@/data/projects";
+import { SITE_URL } from "@/lib/site";
 import type { MetadataRoute } from "next";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://abdullahkeklik.dev";
+  const baseUrl = SITE_URL;
   const now = new Date();
 
   const projectRoutes: MetadataRoute.Sitemap = initialProjects.map((project) => ({

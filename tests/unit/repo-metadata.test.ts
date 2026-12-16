@@ -8,8 +8,8 @@ const baseProject: Project = {
   slug: "test",
   category: "individual",
   source: "github",
-  tagline: "tagline",
-  description: "description",
+  tagline: { tr: "tagline", en: "tagline", ku: "tagline" },
+  description: { tr: "description", en: "description", ku: "description" },
   tags: ["Rust"],
   featured: true,
 };

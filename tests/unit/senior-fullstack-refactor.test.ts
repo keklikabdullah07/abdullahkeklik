@@ -14,6 +14,7 @@ describe("Senior Full-Stack Refactor & Yellow Dot Purge (SPEC-0025 + Spec 0032)"
       "src/components/GrandFinaleContact.tsx",
       "src/components/Header.tsx",
       "src/app/works/[slug]/page.tsx",
+      "src/components/ProjectDetailView.tsx",
     ];
 
     for (const relPath of componentsToCheck) {
@@ -48,21 +49,21 @@ describe("Senior Full-Stack Refactor & Yellow Dot Purge (SPEC-0025 + Spec 0032)"
     expect(content).toMatch(/rounded-full bg-primary ml-2\.5/);
   });
 
-  it("Dil dosyaları (TR, EN, KU) kıdemli Full-Stack mühendisliği konumlanmasına sahip olmalıdır", () => {
+  it("Dil dosyaları (TR, EN, KU) sade ve doğru full-stack konumlanmasına sahip olmalıdır (Spec 0034)", () => {
     // TR
-    expect(tr.header.discipline).toBe("FULL-STACK SYSTEMS & ARCHITECTURE");
-    expect(tr.hero.quote).toContain("arka uç");
-    expect(tr.bio.title1).toBe("Mühendislik Refleksi &");
+    expect(tr.header.discipline).toBe("FULL-STACK GELİŞTİRİCİ");
+    expect(tr.hero.quote).toBe("Kurumlar için web ve mobil uygulamalar geliştiriyorum.");
+    expect(tr.bio.title).toBe("Hakkımda");
 
     // EN
-    expect(en.header.discipline).toBe("FULL-STACK SYSTEMS & ARCHITECTURE");
-    expect(en.hero.quote).toContain("resilient backends");
-    expect(en.bio.title1).toBe("Engineering Rigor &");
+    expect(en.header.discipline).toBe("FULL-STACK DEVELOPER");
+    expect(en.hero.quote).toBe("I build web and mobile applications for organisations.");
+    expect(en.bio.title).toBe("About me");
 
     // KU (Kurmanci)
-    expect(ku.header.discipline).toBe("FULL-STACK SÎSTEM & MÎMARÎ");
-    expect(ku.hero.quote).toContain("Sîstemên pişta bihêz");
-    expect(ku.bio.title1).toBe("Refleksa Endezyariyê Û");
+    expect(ku.header.discipline).toBe("PÊŞDEBIRÊ FULL-STACK");
+    expect(ku.hero.quote).toBe("Ez ji bo saziyan sepanên web û mobîl pêş dixim.");
+    expect(ku.bio.title).toBe("Derbarê min");
   });
 
   it("manifesto namespace'i Spec 0032 ile kaldırılmıştır", () => {

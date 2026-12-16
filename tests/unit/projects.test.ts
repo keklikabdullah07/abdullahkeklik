@@ -18,16 +18,17 @@ const synthetic = (overrides: Partial<Project>): Project => ({
   slug: "synthetic",
   category: "individual",
   source: "github",
-  tagline: "tagline",
-  description: "description",
+  tagline: { tr: "tagline", en: "tagline", ku: "tagline" },
+  description: { tr: "description", en: "description", ku: "description" },
   tags: ["TypeScript"],
   featured: false,
   ...overrides,
 });
 
 describe("Vitrin Projeleri Veri Bütünlüğü ve Küratörlü Kaynak Sözleşmesi", () => {
-  it("en az 5 adet gerçek vitrin projesi tanımlanmış olmalıdır", () => {
-    expect(initialProjects.length).toBeGreaterThanOrEqual(5);
+  it("vitrin tam olarak Rehabis ve Kreş Yanımda kayıtlarını bu sırayla taşır", () => {
+    expect(initialProjects.map((project) => project.slug)).toEqual(["rehabis", "kresyanimda"]);
+    expect(initialProjects.map((project) => project.title)).toEqual(["Rehabis", "Kreş Yanımda"]);
   });
 
   it("her proje geçerli bir küratörlü kaynak (github | gitlab | private) taşır", () => {
@@ -52,23 +53,17 @@ describe("Vitrin Projeleri Veri Bütünlüğü ve Küratörlü Kaynak Sözleşme
     }
   });
 
-  it("canlı veride doğrulanmamış GitLab deposu veya NDA iddiası bulunmamalıdır", () => {
+  it("canlı veri yalnızca özel (private) kayıt taşır ve hiçbir depo izi bırakmaz", () => {
     for (const project of initialProjects) {
-      // Canlı vitrin yalnızca gerçekten var olan, doğrulanmış kayıtları taşır.
-      expect(project.source, `${project.slug} kaynağı`).toBe("github");
-      expect(project.gitlabUrl, `${project.slug} gitlabUrl olmamalı`).toBeUndefined();
-      expect(project.client, `${project.slug} NDA iddiası taşımamalı`).not.toMatch(/NDA/i);
-    }
-  });
-
-  it("private (Kurumsal / NDA) kayıtlar hiçbir herkese açık depo izi taşımaz", () => {
-    // Canlı veride private kayıt olmak zorunda değildir; sözleşme şema düzeyinde korunur.
-    for (const project of initialProjects.filter((p) => p.source === "private")) {
+      expect(project.source, `${project.slug} kaynağı`).toBe("private");
       expect(project.githubUrl, `${project.slug} githubUrl olmamalı`).toBeUndefined();
       expect(project.gitlabUrl, `${project.slug} gitlabUrl olmamalı`).toBeUndefined();
       expect(project.repoSlug, `${project.slug} repoSlug olmamalı`).toBeUndefined();
+      expect(project.client, `${project.slug} client olmamalı`).toBeUndefined();
     }
+  });
 
+  it("private kayıtlar hiçbir herkese açık depo izi taşımaz", () => {
     const privateProject = synthetic({ source: "private" });
     expect(getPublicRepoUrl(privateProject)).toBeNull();
     expect(getProjectSourceBadge(privateProject)).toBe("sourcePrivate");
@@ -92,13 +87,51 @@ describe("Vitrin Projeleri Veri Bütünlüğü ve Küratörlü Kaynak Sözleşme
     expect(getProjectSourceBadge(gitlab)).toBe("sourceGitlab");
   });
 
-  it("kurgusal veya uydurma demo URL'leri bulunmamalıdır", () => {
+  it("her proje https bir tanıtım sitesi taşır; demo adresi veya depo adresi taşımaz", () => {
     for (const project of initialProjects) {
-      if (project.demoUrl) {
-        expect(project.demoUrl).not.toContain("omnilogistics");
-        expect(project.demoUrl).not.toContain("engine.abdullahkeklik.dev");
-      }
+      expect(project.liveUrl, `${project.slug} liveUrl`).toMatch(/^https:\/\//);
+      expect(project.demoUrl, `${project.slug} demoUrl olmamalı`).toBeUndefined();
+
+      const { hostname } = new URL(project.liveUrl as string);
+      expect(hostname.startsWith("demo."), `${project.slug} demo alt alan adı olmamalı`).toBe(
+        false,
+      );
+      expect(hostname, `${project.slug} depo adresi olmamalı`).not.toBe("github.com");
+      expect(hostname, `${project.slug} depo adresi olmamalı`).not.toBe("gitlab.com");
     }
+
+    // Slug -> canlı adres eşleşmesi küratörlü kayıtla birebir aynı olmalı.
+    const expectedLiveUrls: Record<string, string> = {
+      rehabis: "https://rehabis.abdullahkeklik.com.tr",
+      kresyanimda: "https://kresyanimda.abdullahkeklik.com.tr",
+    };
+
+    for (const project of initialProjects) {
+      expect(project.liveUrl, `${project.slug} liveUrl`).toBe(expectedLiveUrls[project.slug]);
+    }
+  });
+
+  it("her projenin önizleme alt metni tr/en/ku dillerinde boş olmayan metin taşır", () => {
+    for (const project of initialProjects) {
+      const alt = project.previewAlt;
+      expect(alt, `${project.slug} previewAlt`).toBeDefined();
+      if (!alt) continue;
+
+      expect(typeof alt, `${project.slug} previewAlt nesne olmalı`).toBe("object");
+      expect(alt, `${project.slug} previewAlt`).toEqual(
+        expect.objectContaining({
+          tr: expect.stringMatching(/\S/),
+          en: expect.stringMatching(/\S/),
+          ku: expect.stringMatching(/\S/),
+        }),
+      );
+    }
+  });
+
+  it("Kreş Yanımda vitrin etiketi uygulamanın geliştiriliyor olduğunu belirtir", () => {
+    const kres = initialProjects.find((project) => project.slug === "kresyanimda");
+    expect(kres, "kresyanimda kaydı bulunmalı").toBeDefined();
+    expect(kres?.tagline.tr ?? "").toContain("geliştiriliyor");
   });
 
   it("her projenin zorunlu alanları, dili ve etiketleri eksiksiz olmalıdır", () => {
@@ -106,20 +139,23 @@ describe("Vitrin Projeleri Veri Bütünlüğü ve Küratörlü Kaynak Sözleşme
       expect(project.id).toBeDefined();
       expect(project.title).toBeTruthy();
       expect(project.slug).toBeTruthy();
-      expect(project.tagline).toBeTruthy();
-      expect(project.description).toBeTruthy();
+      expect(project.tagline.tr).toBeTruthy();
+      expect(project.description.tr).toBeTruthy();
       expect(project.tags.length).toBeGreaterThan(0);
-      expect(project.client).toBeTruthy();
-      expect(project.discipline).toBeTruthy();
+      expect(project.discipline?.tr).toBeTruthy();
+      expect(project.language).toBeTruthy();
+      expect(project.year).toBeTruthy();
+      expect(project.featured).toBe(true);
     }
   });
 
-  it("her önizleme görseli /projects/ ile başlar ve public/ altında gerçekten mevcuttur", () => {
+  it("tanımlı her önizleme görseli /projects/ ile başlar ve public/ altında gerçekten mevcuttur", () => {
     for (const project of initialProjects) {
       const preview = project.previewImage;
-      expect(preview, `${project.slug} previewImage`).toBeDefined();
+      expect(preview, `${project.slug} previewImage tanımlı olmalı`).toBeDefined();
+      if (!preview) continue;
       expect(preview, `${project.slug} previewImage yolu`).toMatch(/^\/projects\//);
-      expect(publicPathExists(preview as string), `${preview} diskte yok`).toBe(true);
+      expect(publicPathExists(preview), `${preview} diskte yok`).toBe(true);
     }
   });
 
@@ -130,5 +166,29 @@ describe("Vitrin Projeleri Veri Bütünlüğü ve Küratörlü Kaynak Sözleşme
         expect(publicPathExists(item.src), `${item.src} diskte yok`).toBe(true);
       }
     }
+  });
+});
+
+describe("Spec 0036 — proje metinleri üç dilde (TR / EN / KU)", () => {
+  const LOCALES = ["tr", "en", "ku"] as const;
+
+  it("her proje tagline, description ve discipline alanlarında üç dilde boş olmayan metin taşır", () => {
+    for (const project of initialProjects) {
+      for (const field of ["tagline", "description", "discipline"] as const) {
+        const value = project[field];
+        expect(value, `${project.slug} ${field} tanımlı olmalı`).toBeDefined();
+
+        for (const locale of LOCALES) {
+          const text = value?.[locale] ?? "";
+          expect(text.trim().length, `${project.slug} ${field}.${locale} boş`).toBeGreaterThan(0);
+        }
+      }
+    }
+  });
+
+  it("Rehabis vitrin satırı aktif kullanımı Türkçe tagline içinde söyler", () => {
+    const rehabis = initialProjects.find((project) => project.slug === "rehabis");
+    expect(rehabis, "rehabis kaydı bulunmalı").toBeDefined();
+    expect(rehabis?.tagline.tr ?? "").toContain("aktif olarak kullanılıyor");
   });
 });

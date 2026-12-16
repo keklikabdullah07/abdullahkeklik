@@ -12,12 +12,16 @@ const baseProject: Project = {
   slug: "chukar-engine",
   category: "individual",
   source: "github",
-  tagline: "Test tagline",
-  description: "Test description",
+  tagline: { tr: "Test tagline", en: "Test tagline", ku: "Test tagline" },
+  description: { tr: "Test description", en: "Test description", ku: "Test description" },
   tags: ["Rust"],
   featured: true,
   client: "Açık Kaynak Çekirdek",
-  discipline: "Sistem Mimarisi",
+  discipline: {
+    tr: "Sistem Mimarisi",
+    en: "System Architecture",
+    ku: "Mîmariya Sîstemê",
+  },
 };
 
 const render = (element: Parameters<typeof renderToStaticMarkup>[0]): string =>
@@ -72,8 +76,12 @@ describe("ProjectPreview", () => {
       ),
     ).toBe("KU alt");
     expect(resolvePreviewAlt({ ...baseProject, previewAlt: "Düz metin" }, "en")).toBe("Düz metin");
+    // discipline artık üç dilli: türetilmiş alt metin aktif dili kullanır.
     expect(resolvePreviewAlt(baseProject, "en")).toBe(
-      `${baseProject.title} — ${baseProject.discipline}`,
+      `${baseProject.title} — ${baseProject.discipline?.en}`,
+    );
+    expect(resolvePreviewAlt(baseProject, "ku")).toBe(
+      `${baseProject.title} — ${baseProject.discipline?.ku}`,
     );
   });
 });

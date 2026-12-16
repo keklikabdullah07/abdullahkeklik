@@ -41,7 +41,7 @@ export function resolvePreviewAlt(project: Project, locale: SupportedLocale): st
   const localized = resolveLocalizedAlt(project.previewAlt, locale);
   if (localized) return localized;
 
-  const context = project.discipline ?? project.client;
+  const context = project.discipline ? project.discipline[locale] : project.client;
   return context ? `${project.title} — ${context}` : project.title;
 }
 

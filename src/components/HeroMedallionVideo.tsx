@@ -1,5 +1,6 @@
 "use client";
 
+import { useI18n } from "@/context/LanguageContext";
 import type React from "react";
 import { useEffect, useRef, useState } from "react";
 
@@ -11,6 +12,7 @@ export function HeroMedallionVideo({ className = "" }: HeroMedallionVideoProps) 
   const videoRef = useRef<HTMLVideoElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [isPlaying, setIsPlaying] = useState(true);
+  const { t } = useI18n();
 
   // prefers-reduced-motion kontrolü
   useEffect(() => {
@@ -169,7 +171,7 @@ export function HeroMedallionVideo({ className = "" }: HeroMedallionVideoProps) 
   return (
     <div
       className={`relative inline-flex items-center justify-center select-none ${className}`}
-      aria-label="Abdullah Keklik 3D Heykelsi Madalyon Sekansı"
+      aria-label={t.a11y.medallionLabel}
     >
       {/* 
         Tarayıcının kareleri çözmeyi durdurmaması için 'hidden' değil,
@@ -198,7 +200,7 @@ export function HeroMedallionVideo({ className = "" }: HeroMedallionVideoProps) 
             togglePlayback();
           }
         }}
-        title="3D madalyon döngüsünü duraklatmak veya oynatmak için tıklayın"
+        title={t.a11y.medallionToggle}
         className="relative w-56 h-56 sm:w-64 sm:h-64 md:w-80 md:h-80 lg:w-96 lg:h-96 xl:w-[420px] xl:h-[420px] group cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-transform duration-500 hover:scale-[1.02]"
       >
         <canvas

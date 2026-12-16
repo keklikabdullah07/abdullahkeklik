@@ -4,7 +4,7 @@ export type ProjectCategory = "individual" | "corporate";
  * Küratörlü kaynak sözleşmesi.
  * - "github"  → herkese açık GitHub deposu (repoSlug ile isteğe bağlı zenginleştirme)
  * - "gitlab"  → herkese açık GitLab deposu (repoSlug ile isteğe bağlı zenginleştirme)
- * - "private" → kurumsal / NDA; repo URL'si ve repoSlug **bulunmaz**
+ * - "private" → özel proje; repo URL'si ve repoSlug **bulunmaz**
  */
 export type ProjectSource = "github" | "gitlab" | "private";
 
@@ -32,8 +32,8 @@ export interface Project {
   source: ProjectSource;
   language?: string;
   stars?: number;
-  tagline: string;
-  description: string;
+  tagline: LocalizedText;
+  description: LocalizedText;
   tags: string[];
   githubUrl?: string;
   gitlabUrl?: string;
@@ -45,19 +45,14 @@ export interface Project {
    * herkese açık depo: "kullanici/depo". Yalnızca source "github"/"gitlab" iken kullanılır.
    */
   repoSlug?: string;
-  /** 16:10 önizleme görseli: "/projects/<slug>-preview.svg" */
+  /** 16:10 önizleme görseli: "/projects/<slug>-preview.webp" */
   previewImage?: string;
   /** Önizleme alt metni; düz metin veya üç dilli nesne olabilir. */
   previewAlt?: LocalizedText | string;
   /** Detay sayfası galerisi; tanımlı değilse galeri bloğu hiç render edilmez. */
   gallery?: ProjectGalleryItem[];
   featured: boolean;
-  highlightMetric?: string;
   year?: string;
   client?: string;
-  discipline?: string;
-  challenge?: string;
-  solution?: string;
-  impact?: string[];
-  deliverables?: string[];
+  discipline?: LocalizedText;
 }

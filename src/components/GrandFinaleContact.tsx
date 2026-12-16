@@ -29,13 +29,12 @@ export function GrandFinaleContact() {
         {/* Üst Künye */}
         <div className="flex flex-wrap items-center justify-between gap-4 border-b border-white/10 pb-8 text-xs font-mono uppercase tracking-widest text-canvas/60">
           <span>{t.contact.sectionBadge}</span>
-          <span className="text-amber font-medium">{t.contact.statusBadge}</span>
         </div>
 
         {/* Başlık + Birincil Doğrudan Kanallar */}
         <RevealOnScroll>
           <div className="my-16 md:my-24">
-            <p className="text-sm md:text-base font-mono text-primary uppercase tracking-wider mb-6">
+            <p className="text-sm md:text-base font-mono text-amber uppercase tracking-wider mb-6">
               {t.contact.tagline}
             </p>
 
@@ -122,7 +121,6 @@ export function GrandFinaleContact() {
 
           <div className="md:col-span-3 text-left md:text-right text-[11px] text-canvas/40">
             <div>© 2026 ABDULLAH KEKLİK</div>
-            <div className="mt-0.5 text-primary/80 font-medium">{t.contact.footerPatience}</div>
           </div>
         </div>
       </div>
