@@ -1,7 +1,7 @@
 # Spec 0037 — Derlemenin GitHub Actions'a Taşınması
 
 ## Metadata
-- **Durum:** `Draft (kullanıcı onayı bekliyor)`
+- **Durum:** `Approved (Kullanıcı onayladı, 2026-12-16)`
 - **Risk Seviyesi:** `HIGH` (canlı yayın ve sunucu anahtarı)
 - **Yazar:** Abdullah Keklik & AI
 - **Tarih:** 2026-12-16
