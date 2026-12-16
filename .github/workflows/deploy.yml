@@ -18,11 +18,25 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  deploy:
-    name: deploy
+  # Derle isligi: gizli deger KULLANMAZ. Imaji uretir ve artifact olarak saklar.
+  build:
+    name: build
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
+      # Elle calistirma yalnizca main dalinda gecerli.
+      - name: Dal kontrolu
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          REF_NAME: ${{ github.ref }}
+        run: |
+          set -euo pipefail
+          if [ "$EVENT_NAME" = "workflow_dispatch" ] && [ "$REF_NAME" != "refs/heads/main" ]; then
+            echo "HATA: Tek seferlik yayin yalnizca 'main' dalindan yapilabilir. Secilen dal: $REF_NAME" >&2
+            echo "Lutfen Actions > deploy > Run workflow ekraninda 'main' dalini secin." >&2
+            exit 1
+          fi
+
       # Kodu indir; kimlik bilgileri diske yazilmasin.
       - name: Kodu indir
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -96,9 +110,43 @@ jobs:
         if: failure()
         run: docker logs site || true
 
+      # Yayin gerceklesecekse imaji artifact olarak sakla; gizli deger kullanma.
+      - name: Imaji artifact olarak sakla
+        if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || vars.DEPLOY_ENABLED == 'true')
+        env:
+          SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          docker save "partridge-app:$SHA" | gzip -1 > imaj.tar.gz
+
+      - name: Imaj artifactini yukle
+        if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || vars.DEPLOY_ENABLED == 'true')
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: imaj
+          path: imaj.tar.gz
+          retention-days: 1
+          compression-level: 0
+          if-no-files-found: error
+          overwrite: true
+
+  # Yayin isligi: yalnizca gizli degerler bu iste kullanilir.
+  deploy:
+    name: deploy
+    needs: build
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || vars.DEPLOY_ENABLED == 'true')
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    environment: production
+    permissions: {}
+    steps:
+      - name: Imaj artifactini indir
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: imaj
+
       # Yalnizca bu adimda gizli degerler kullanilir.
       - name: VDS'e dagit
-        if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || vars.DEPLOY_ENABLED == 'true')
         env:
           SSH_KEY: ${{ secrets.VDS_DEPLOY_KEY }}
           KNOWN_HOSTS: ${{ secrets.VDS_KNOWN_HOSTS }}
@@ -114,4 +162,4 @@ jobs:
           chmod 600 ~/.ssh/deploy_key
           printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
           chmod 600 ~/.ssh/known_hosts
-          docker save "partridge-app:$SHA" | gzip -1 | ssh -i ~/.ssh/deploy_key -p "$VDS_PORT" -o BatchMode=yes -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes "root@$VDS_HOST" "$SHA"
+          ssh -i ~/.ssh/deploy_key -p "$VDS_PORT" -o BatchMode=yes -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o ServerAliveInterval=15 -o ServerAliveCountMax=8 -o ConnectTimeout=20 "root@$VDS_HOST" "$SHA" < imaj.tar.gz

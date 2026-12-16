@@ -7,16 +7,26 @@ derlenip yayinlanir. Sunucuda `docker build` calistirilmaz.
 
 1. Kod `main` dalina pushlanir (`docs/**`, `specs/**`, `*.md` degisiklikleri
    tetiklemez).
-2. `deploy` is akisi: `npm ci` -> `bash scripts/check` -> imaj derleme
-   (`partridge-app:<sha>`, `runner` katmani) -> saglik kontrolu -> Playwright
-   testleri.
+2. Is akisi iki isten bolunur: **build** isligi derler ve test eder
+   (`npm ci` -> `bash scripts/check` -> imaj derleme `partridge-app:<sha>`,
+   `runner` katmani -> saglik kontrolu -> Playwright testleri) ve imaji bir
+   artifact olarak saklar; **deploy** isligi yalnizca yayin yapilacaksa
+   calisir, artifact'i indirip VDS'e SSH ile aktarir (servis
+   `partridge-partridge-r7onf0` yeni imajla guncellenir).
 3. Otomatik yayin aciksa (`DEPLOY_ENABLED` = `true`) imaj VDS'e SSH ile
-   aktarilir; servis `partridge-partridge-r7onf0` yeni imajla guncellenir.
+   aktarilir.
 
 ## Tek seferlik yayin nasil baslatilir?
 
 Depoda **Actions > deploy > Run workflow** yolunu izleyin, `main` dalini secin
-ve calistirin. Bu calistirma her zaman yayin yapar.
+ve calistirin. Bu calistirma her zaman yayin yapar ve **yalnizca `main` dalinda**
+gecerlidir; baska bir dal secilirse build isligi Turkce bir hata mesajiyla
+durur ve hicbir sey yayinlanmaz.
+
+Yayin gizli degerleri (`VDS_DEPLOY_KEY`, `VDS_KNOWN_HOSTS`, `VDS_HOST`,
+`VDS_PORT`) GitHub'da **production** ortaminin (environment) secret'lari
+olarak tutulur; yalnizca deploy isligindeki SSH adimi erisebilir, derleme
+adimlari bu degerlere hicbir zaman erisemez.
 
 ## Otomatik yayin nasil durdurulur?
 
