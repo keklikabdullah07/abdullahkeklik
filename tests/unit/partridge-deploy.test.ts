@@ -2,6 +2,7 @@ import { execFileSync, spawnSync } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import zlib from "node:zlib";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 /**
@@ -16,6 +17,11 @@ const ONCEKI_SHA = "b".repeat(40);
 const ESKI1 = "c".repeat(40);
 const ESKI2 = "d".repeat(40);
 const ESKI3 = "e".repeat(40);
+
+const BEKLENEN_ETIKET = `partridge-app:${SHA}`;
+const YABANCI_ETIKET = `sirinler-app:${SHA}`;
+const BLOB_YAPILANDIRMA = `blobs/sha256/${"1".repeat(64)}`;
+const BLOB_KATMAN = `blobs/sha256/${"2".repeat(64)}`;
 
 const DOCKER_VEKILI = `#!/usr/bin/env bash
 set -uo pipefail
@@ -51,6 +57,13 @@ case "\${args[0]:-}" in
   rmi)
     exit "\${STUB_RMI_KOD:-0}"
     ;;
+  load)
+    if [[ "\${args[1]:-}" == "-i" && -n "\${args[2]:-}" ]]; then
+      cp -- "\${args[2]}" "$STUB_YUKLENEN"
+      ls -1 -- "$(dirname -- "\${args[2]}")" >"$STUB_YUKLENEN_DIZIN" 2>/dev/null || true
+    fi
+    exit 0
+    ;;
 esac
 exit 0
 `;
@@ -70,7 +83,8 @@ let durumDosyasi = "";
 let etiketDosyasi = "";
 let dockerGunluk = "";
 let curlGunluk = "";
-let arsivSayac = 0;
+let yuklenenYolu = "";
+let yuklenenDizinYolu = "";
 
 function vekilYaz(ad: string, icerik: string): void {
   const yol = path.join(binDizini, ad);
@@ -94,8 +108,12 @@ function curlSatirlari(): string[] {
     .filter((satir) => satir.length > 0);
 }
 
-function manifestIcerik(etiketler: string[] = [`partridge-app:${SHA}`]): string {
-  return JSON.stringify([{ Config: "blobs/sha256/abc", RepoTags: etiketler, Layers: [] }]);
+function manifestIcerik(
+  etiketler: string[] = [BEKLENEN_ETIKET],
+  katmanlar: string[] = [BLOB_KATMAN],
+  yapilandirma: string = BLOB_YAPILANDIRMA,
+): string {
+  return JSON.stringify([{ Config: yapilandirma, RepoTags: etiketler, Layers: katmanlar }]);
 }
 
 function indexIcerik(notlar: Record<string, string>): string {
@@ -109,31 +127,75 @@ function gecerliNotlar(): Record<string, string> {
   };
 }
 
-/** python3 ile gzip'lenmiş tar üretir (stdlib dışına çıkmaz). */
-function arsivYaz(uyeler: Array<{ ad: string; icerik: string }>): Buffer {
-  const kod = [
-    "import io, json, sys, tarfile",
-    "uyeler = json.loads(sys.argv[1])",
-    "with tarfile.open(sys.argv[2], 'w:gz') as tf:",
-    "    for uye in uyeler:",
-    "        veri = uye['icerik'].encode('utf-8')",
-    "        bilgi = tarfile.TarInfo(uye['ad'])",
-    "        bilgi.size = len(veri)",
-    "        bilgi.mtime = 0",
-    "        tf.addfile(bilgi, io.BytesIO(veri))",
-  ].join("\n");
-  arsivSayac += 1;
-  const cikti = path.join(geciciKok, `arsiv-${arsivSayac}.tar.gz`);
-  execFileSync("python3", ["-I", "-c", kod, JSON.stringify(uyeler), cikti]);
-  return fs.readFileSync(cikti);
+type HamUye = {
+  ad: string;
+  icerik?: string;
+  veri?: Buffer;
+  tur?: string;
+  linkAdi?: string;
+  boyutAlani?: Buffer;
+};
+
+function sekizlikAlan(deger: number, uzunluk: number): Buffer {
+  return Buffer.concat([
+    Buffer.from(deger.toString(8).padStart(uzunluk - 1, "0"), "ascii"),
+    Buffer.alloc(1, 0),
+  ]);
 }
 
-function gecerliUyeler(): Array<{ ad: string; icerik: string }> {
+function tarBasligi(uye: HamUye, boyut: number): Buffer {
+  const baslik = Buffer.alloc(512, 0);
+  baslik.write(uye.ad, 0, Math.min(100, Buffer.byteLength(uye.ad)), "utf8");
+  baslik.set(sekizlikAlan(0o644, 8), 100);
+  baslik.set(sekizlikAlan(0, 8), 108);
+  baslik.set(sekizlikAlan(0, 8), 116);
+  if (uye.boyutAlani) {
+    baslik.set(uye.boyutAlani, 124);
+  } else {
+    baslik.set(sekizlikAlan(boyut, 12), 124);
+  }
+  baslik.set(sekizlikAlan(0, 12), 136);
+  baslik.write("        ", 148, 8, "ascii");
+  baslik.write(uye.tur ?? "0", 156, 1, "ascii");
+  if (uye.linkAdi) {
+    baslik.write(uye.linkAdi, 157, Math.min(100, Buffer.byteLength(uye.linkAdi)), "utf8");
+  }
+  baslik.write("ustar", 257, 5, "ascii");
+  baslik.write("00", 263, 2, "ascii");
+  let toplam = 0;
+  for (const bayt of baslik) toplam += bayt;
+  const saglama = `${toplam.toString(8).padStart(6, "0")}${String.fromCharCode(0)} `;
+  baslik.write(saglama, 148, 8, "ascii");
+  return baslik;
+}
+
+function blokla(veri: Buffer): Buffer {
+  const kalan = veri.length % 512;
+  return kalan === 0 ? veri : Buffer.concat([veri, Buffer.alloc(512 - kalan, 0)]);
+}
+
+function hamGirdi(uye: HamUye): Buffer {
+  const veri = uye.veri ?? Buffer.from(uye.icerik ?? "", "utf8");
+  return Buffer.concat([tarBasligi(uye, veri.length), blokla(veri)]);
+}
+
+/** Başlık alanları tek tek denetlenebilen, gzip'siz ham tar üretir. */
+function hamArsiv(uyeler: HamUye[]): Buffer {
+  return Buffer.concat([...uyeler.map(hamGirdi), Buffer.alloc(1024, 0)]);
+}
+
+/** Betiğin beklediği gzip'lenmiş arşivi üretir. */
+function arsivYaz(uyeler: HamUye[]): Buffer {
+  return zlib.gzipSync(hamArsiv(uyeler));
+}
+
+function gecerliUyeler(): HamUye[] {
   return [
     { ad: "manifest.json", icerik: manifestIcerik() },
     { ad: "repositories", icerik: JSON.stringify({ "partridge-app": { [SHA]: "sha256:abc" } }) },
     { ad: "index.json", icerik: indexIcerik(gecerliNotlar()) },
-    { ad: "blobs/sha256/abc", icerik: "{}" },
+    { ad: BLOB_YAPILANDIRMA, icerik: "{}" },
+    { ad: BLOB_KATMAN, icerik: "katman-verisi" },
   ];
 }
 
@@ -154,6 +216,8 @@ function calistir(girdi: string | Buffer, ek: Record<string, string> = {}) {
       STUB_CURL_GUNLUK: curlGunluk,
       STUB_DURUM: durumDosyasi,
       STUB_ETIKETLER: etiketDosyasi,
+      STUB_YUKLENEN: yuklenenYolu,
+      STUB_YUKLENEN_DIZIN: yuklenenDizinYolu,
       ...ek,
     },
   });
@@ -170,6 +234,8 @@ beforeEach(() => {
   durumDosyasi = path.join(dizin, "servis-imaj");
   etiketDosyasi = path.join(dizin, "etiketler");
   dockerGunluk = path.join(dizin, "docker-cagrilari");
+  yuklenenYolu = path.join(dizin, "yuklenen.tar");
+  yuklenenDizinYolu = path.join(dizin, "yuklenen-dizin");
   curlGunluk = path.join(dizin, "curl-cagrilari");
   vekilYaz("docker", DOCKER_VEKILI);
   vekilYaz("curl", CURL_VEKILI);
@@ -195,7 +261,8 @@ describe("partridge-deploy.sh — girdi kapıları", () => {
   it("yabancı etiketli arşiv reddedilir ve load çağrılmaz", () => {
     const arsiv = arsivYaz([
       { ad: "manifest.json", icerik: manifestIcerik([`sirinler-app:${SHA}`]) },
-      { ad: "blobs/sha256/abc", icerik: "{}" },
+      { ad: BLOB_YAPILANDIRMA, icerik: "{}" },
+      { ad: BLOB_KATMAN, icerik: "katman-verisi" },
     ]);
 
     const sonuc = calistir(arsiv);
@@ -210,7 +277,8 @@ describe("partridge-deploy.sh — girdi kapıları", () => {
         ad: "manifest.json",
         icerik: manifestIcerik([`partridge-app:${SHA}`, `sirinler-app:${SHA}`]),
       },
-      { ad: "blobs/sha256/abc", icerik: "{}" },
+      { ad: BLOB_YAPILANDIRMA, icerik: "{}" },
+      { ad: BLOB_KATMAN, icerik: "katman-verisi" },
     ]);
 
     const sonuc = calistir(arsiv);
@@ -242,7 +310,8 @@ describe("partridge-deploy.sh — girdi kapıları", () => {
     const arsiv = arsivYaz([
       { ad: "./manifest.json", icerik: manifestIcerik() },
       { ad: "manifest.json", icerik: manifestIcerik() },
-      { ad: "blobs/sha256/abc", icerik: "{}" },
+      { ad: BLOB_YAPILANDIRMA, icerik: "{}" },
+      { ad: BLOB_KATMAN, icerik: "katman-verisi" },
     ]);
 
     const sonuc = calistir(arsiv);
@@ -300,5 +369,207 @@ describe("partridge-deploy.sh — yayın akışı", () => {
     expect(guncellemeler[1]).toContain(`--image partridge-app:${ONCEKI_SHA}`);
     expect(fs.readFileSync(durumDosyasi, "utf8")).toBe(`partridge-app:${ONCEKI_SHA}`);
     expect(sonuc.stdout).toContain("GERİ ALMA BAŞARILI");
+  });
+});
+
+type YuklenenUye = {
+  ad: string;
+  icerik: string;
+  mod: number;
+  mtime: number;
+  uname: string;
+  gname: string;
+};
+
+/** docker load -i'a verilen dosyayı python3 ile okur. */
+function yuklenenUyeler(): YuklenenUye[] {
+  const kod = [
+    "import json, sys, tarfile",
+    "with tarfile.open(sys.argv[1], 'r:') as tf:",
+    "    uyeler = []",
+    "    for uye in tf.getmembers():",
+    "        icerik = ''",
+    "        if uye.isfile():",
+    "            icerik = tf.extractfile(uye).read().decode('utf-8', 'replace')",
+    "        uyeler.append({",
+    "            'ad': uye.name,",
+    "            'icerik': icerik,",
+    "            'mod': uye.mode,",
+    "            'mtime': uye.mtime,",
+    "            'uname': uye.uname,",
+    "            'gname': uye.gname,",
+    "        })",
+    "print(json.dumps(uyeler))",
+  ].join("\n");
+  const cikti = execFileSync("python3", ["-I", "-c", kod, yuklenenYolu], { encoding: "utf8" });
+  return JSON.parse(cikti) as YuklenenUye[];
+}
+
+/** "manifest.json/.", "manifest.json/" ve "./manifest.json" adlarını tek ada indirger. */
+function onek(ad: string): string {
+  let sonuc = ad;
+  while (sonuc.startsWith("./")) sonuc = sonuc.slice(2);
+  while (sonuc.endsWith("/.") || sonuc.endsWith("/")) {
+    sonuc = sonuc.endsWith("/.") ? sonuc.slice(0, -2) : sonuc.slice(0, -1);
+  }
+  return sonuc;
+}
+
+/**
+ * Kural: ya 5 ile çıkıp load hiç çağrılmamalı, ya da docker'a verilen arşiv tam bir
+ * manifest.json içermeli, tek etiketi beklenen olmalı ve manifestinde "sirinler" geçmemeli.
+ */
+function yuklemeGuvenliMi(sonuc: { status: number | null }): void {
+  const loadSatirlari = dockerSatirlari().filter((satir) => satir.startsWith("load"));
+  if (sonuc.status === 5) {
+    expect(loadSatirlari).toEqual([]);
+    return;
+  }
+  expect(sonuc.status).toBe(0);
+  expect(loadSatirlari.length).toBe(1);
+  const uyeler = yuklenenUyeler();
+  const manifestUyeleri = uyeler.filter((uye) => onek(uye.ad) === "manifest.json");
+  expect(manifestUyeleri.length).toBe(1);
+  const icerik = manifestUyeleri[0].icerik;
+  expect(icerik).not.toContain("sirinler");
+  const manifest = JSON.parse(icerik) as Array<{ RepoTags: string[] }>;
+  expect(manifest.length).toBe(1);
+  expect(manifest[0].RepoTags).toEqual([BEKLENEN_ETIKET]);
+}
+
+describe("partridge-deploy.sh — arşiv yeniden yazma (spec 0037)", () => {
+  const NUL_ONEKLI_BOYUT = Buffer.concat([Buffer.from([0]), Buffer.from("00000002000", "ascii")]);
+
+  it("ek üye 'manifest.json/.' yüklenen arşive sızmaz", () => {
+    const arsiv = arsivYaz([
+      ...gecerliUyeler(),
+      { ad: "manifest.json/.", icerik: manifestIcerik([YABANCI_ETIKET]) },
+    ]);
+
+    yuklemeGuvenliMi(calistir(arsiv));
+  });
+
+  it("adı 'manifest.json/' olan düzenli dosya yüklenen arşive sızmaz", () => {
+    const arsiv = arsivYaz([
+      ...gecerliUyeler(),
+      { ad: "manifest.json/", icerik: manifestIcerik([YABANCI_ETIKET]) },
+    ]);
+
+    yuklemeGuvenliMi(calistir(arsiv));
+  });
+
+  it("RepoTags ve repotags birlikte olduğunda yabancı etiket sızmaz", () => {
+    const arsiv = arsivYaz([
+      {
+        ad: "manifest.json",
+        icerik: JSON.stringify([
+          {
+            Config: BLOB_YAPILANDIRMA,
+            RepoTags: [BEKLENEN_ETIKET],
+            repotags: [YABANCI_ETIKET],
+            Layers: [BLOB_KATMAN],
+          },
+        ]),
+      },
+      { ad: BLOB_YAPILANDIRMA, icerik: "{}" },
+      { ad: BLOB_KATMAN, icerik: "katman-verisi" },
+    ]);
+
+    yuklemeGuvenliMi(calistir(arsiv));
+  });
+
+  it("başlık boyut alanı NUL ile başlayan üye yüklenen arşive sızmaz", () => {
+    const gizli = hamGirdi({ ad: "manifest.json/.", icerik: manifestIcerik([YABANCI_ETIKET]) });
+    const arsiv = arsivYaz([
+      ...gecerliUyeler(),
+      { ad: "dolgu", veri: gizli, boyutAlani: NUL_ONEKLI_BOYUT },
+    ]);
+
+    yuklemeGuvenliMi(calistir(arsiv));
+  });
+
+  it("Layers içindeki '../x' ve 'layer.tar' reddedilir", () => {
+    for (const katman of ["../x", "layer.tar"]) {
+      const arsiv = arsivYaz([
+        { ad: "manifest.json", icerik: manifestIcerik([BEKLENEN_ETIKET], [katman]) },
+        { ad: BLOB_YAPILANDIRMA, icerik: "{}" },
+      ]);
+
+      const sonuc = calistir(arsiv);
+
+      expect(sonuc.status, katman).toBe(5);
+      expect(dockerSatirlari().filter((satir) => satir.startsWith("load"))).toEqual([]);
+    }
+  });
+
+  it("başvurulan blob eksikse reddedilir", () => {
+    const arsiv = arsivYaz([
+      { ad: "manifest.json", icerik: manifestIcerik() },
+      { ad: BLOB_YAPILANDIRMA, icerik: "{}" },
+    ]);
+
+    const sonuc = calistir(arsiv);
+
+    expect(sonuc.status).toBe(5);
+    expect(dockerSatirlari().filter((satir) => satir.startsWith("load"))).toEqual([]);
+  });
+
+  it("başvurulan blob sembolik bağsa reddedilir", () => {
+    const arsiv = arsivYaz([
+      { ad: "manifest.json", icerik: manifestIcerik() },
+      { ad: BLOB_YAPILANDIRMA, icerik: "{}" },
+      { ad: BLOB_KATMAN, tur: "2", linkAdi: BLOB_YAPILANDIRMA },
+    ]);
+
+    const sonuc = calistir(arsiv);
+
+    expect(sonuc.status).toBe(5);
+    expect(dockerSatirlari().filter((satir) => satir.startsWith("load"))).toEqual([]);
+  });
+
+  it("Layers içinde yinelenen yol 0 ile geçer ve blob bir kez yazılır", () => {
+    const arsiv = arsivYaz([
+      {
+        ad: "manifest.json",
+        icerik: manifestIcerik([BEKLENEN_ETIKET], [BLOB_KATMAN, BLOB_KATMAN]),
+      },
+      { ad: BLOB_YAPILANDIRMA, icerik: "{}" },
+      { ad: BLOB_KATMAN, icerik: "katman-verisi" },
+    ]);
+
+    const sonuc = calistir(arsiv);
+
+    expect(sonuc.status).toBe(0);
+    const uyeler = yuklenenUyeler();
+    expect(uyeler.filter((uye) => uye.ad === BLOB_KATMAN).length).toBe(1);
+    const manifestUye = uyeler.find((uye) => uye.ad === "manifest.json");
+    expect(manifestUye).toBeDefined();
+    const manifest = JSON.parse(manifestUye?.icerik ?? "[]") as Array<{ Layers: string[] }>;
+    expect(manifest[0].Layers).toEqual([BLOB_KATMAN, BLOB_KATMAN]);
+  });
+
+  it("mutlu yol: yüklenen arşiv yalnızca blob'ları ve manifest.json'u içerir", () => {
+    const sonuc = calistir(arsivYaz(gecerliUyeler()));
+
+    expect(sonuc.status).toBe(0);
+    const uyeler = yuklenenUyeler();
+    expect(uyeler.map((uye) => uye.ad).sort()).toEqual(
+      [BLOB_KATMAN, BLOB_YAPILANDIRMA, "manifest.json"].sort(),
+    );
+    for (const uye of uyeler) {
+      expect(uye.mod).toBe(0o644);
+      expect(uye.mtime).toBe(0);
+      expect(uye.uname).toBe("");
+      expect(uye.gname).toBe("");
+    }
+    const manifestUye = uyeler.find((uye) => uye.ad === "manifest.json");
+    const manifest = JSON.parse(manifestUye?.icerik ?? "[]");
+    expect(manifest).toEqual([
+      { Config: BLOB_YAPILANDIRMA, RepoTags: [BEKLENEN_ETIKET], Layers: [BLOB_KATMAN] },
+    ]);
+    const dizin = fs.readFileSync(yuklenenDizinYolu, "utf8").trim().split("\n");
+    expect(dizin.length).toBe(1);
+    expect(dizin).not.toContain("imaj.tar");
+    expect(dizin).not.toContain("imaj.tar.gz");
   });
 });

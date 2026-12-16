@@ -162,6 +162,7 @@ ana() {
   trap 'exit 143' TERM
   local GZ="$GECICI/imaj.tar.gz"
   local TAR="$GECICI/imaj.tar"
+  local YENI_TAR="$GECICI/imaj-yeni.tar"
 
   # 4) Akışı sınırla: en çok MAKS_GZ+1 bayt diske yazılır.
   if ! head -c "$((MAKS_GZ + 1))" >"$GZ"; then
@@ -193,19 +194,25 @@ ana() {
     exit 4
   fi
 
-  # 6) Arşiv doğrulaması: başarısızsa docker load ASLA çağrılmaz.
+  # 6) Arşiv doğrulaması ve yeniden yazımı: docker load ASLA yüklenen arşivi almaz.
+  #    python3 yüklenen arşivi okur, doğrular ve YALNIZCA başvurulan blob'ları ile
+  #    üretilmiş manifest.json'u içeren YENİ bir arşiv yazar; docker yalnızca onu görür.
   local dogrulama_cikti
-  if ! dogrulama_cikti="$(python3 -I - "$TAR" "$ETIKET" 2>&1 <<'PY'
+  if ! dogrulama_cikti="$(python3 -I - "$TAR" "$ETIKET" "$YENI_TAR" 2>&1 <<'PY'
+import io
 import json
+import re
 import sys
 import tarfile
 
 yol = sys.argv[1]
 beklenen = sys.argv[2]
+cikti_yolu = sys.argv[3]
 ima, sha = beklenen.split(":", 1)
 kok = "docker.io/library/" + ima + ":" + sha
 IZLENEN = ("manifest.json", "index.json", "repositories")
 MAKS_UYE = 8 * 1024 * 1024
+BLOB_DESEN = re.compile(r"blobs/sha256/[0-9a-f]{64}")
 
 
 def hata(mesaj):
@@ -230,82 +237,148 @@ def yukle(icerik, ad):
         hata("%s geçersiz JSON: %s" % (ad, hata_))
 
 
-sayac = {}
-icerik = {}
+def blob_yolu(deger):
+    return isinstance(deger, str) and BLOB_DESEN.fullmatch(deger) is not None
+
+
+def calistir():
+    sayac = {}
+    icerik = {}
+    aday = {}
+    try:
+        arsiv = tarfile.open(yol, "r:")
+    except Exception as hata_:
+        hata("tar açılamadı: %s" % hata_)
+
+    with arsiv:
+        for uye in arsiv:
+            ad = normalize(uye.name)
+            if not ad:
+                continue
+            if tehlikeli(ad):
+                hata("tehlikeli üye adı: %s" % ad)
+            sayac[ad] = sayac.get(ad, 0) + 1
+            if ad not in IZLENEN:
+                aday[ad] = uye
+                continue
+            if sayac[ad] > 1:
+                hata("yinelenen üye: %s" % ad)
+            if not uye.isfile():
+                hata("beklenen üye dosya değil: %s" % ad)
+            if uye.size > MAKS_UYE:
+                hata("üye çok büyük: %s" % ad)
+            akis = arsiv.extractfile(uye)
+            if akis is None:
+                hata("üye okunamadı: %s" % ad)
+            icerik[ad] = akis.read()
+
+        if sayac.get("manifest.json", 0) != 1:
+            hata("manifest.json bulunamadı veya tek değil")
+
+        manifest = yukle(icerik["manifest.json"], "manifest.json")
+        if not isinstance(manifest, list) or len(manifest) != 1:
+            hata("manifest.json tek girdilik liste olmalı")
+        girdi = manifest[0]
+        if not isinstance(girdi, dict):
+            hata("manifest.json girdisi nesne olmalı")
+        repo_tags = girdi.get("RepoTags")
+        if repo_tags != [beklenen]:
+            hata("RepoTags beklenen etiketle eşleşmiyor: %r" % (repo_tags,))
+
+        if "repositories" in icerik:
+            depolar = yukle(icerik["repositories"], "repositories")
+            if not isinstance(depolar, dict) or set(depolar.keys()) != {ima}:
+                hata("repositories yalnızca %s içerebilir" % ima)
+            etiketler = depolar[ima]
+            if not isinstance(etiketler, dict) or set(etiketler.keys()) != {sha}:
+                hata("repositories yalnızca %s etiketini içerebilir" % sha)
+
+        if "index.json" in icerik:
+            dizin = yukle(icerik["index.json"], "index.json")
+            if not isinstance(dizin, dict):
+                hata("index.json nesne olmalı")
+            girdiler = dizin.get("manifests", [])
+            if not isinstance(girdiler, list):
+                hata("index.json manifests listesi olmalı")
+            for oge in girdiler:
+                if not isinstance(oge, dict):
+                    hata("index.json girdisi nesne olmalı")
+                notlar = oge.get("annotations") or {}
+                if not isinstance(notlar, dict):
+                    hata("index.json annotations nesne olmalı")
+                deger = notlar.get("io.containerd.image.name")
+                if deger is not None and deger != kok:
+                    hata("index.json io.containerd.image.name beklenen değer değil: %s" % deger)
+                deger = notlar.get("org.opencontainers.image.ref.name")
+                if deger is not None and deger not in (sha, beklenen):
+                    hata("index.json org.opencontainers.image.ref.name beklenen değer değil: %s" % deger)
+
+        # Başvurulan yollar: Config ve her Layers girdisi tam blob yolu olmalı.
+        yapilandirma = girdi.get("Config")
+        if not blob_yolu(yapilandirma):
+            hata("Config geçersiz blob yolu: %r" % (yapilandirma,))
+        katmanlar = girdi.get("Layers")
+        if not isinstance(katmanlar, list):
+            hata("Layers listesi olmalı")
+        for katman in katmanlar:
+            if not blob_yolu(katman):
+                hata("Layers girdisi geçersiz blob yolu: %r" % (katman,))
+
+        # Aynı yol Layers içinde yinelenebilir; arşivde tam bir kez, düzenli dosya olmalı.
+        basvurulan = []
+        for ad in [yapilandirma] + list(katmanlar):
+            if ad not in basvurulan:
+                basvurulan.append(ad)
+        for ad in basvurulan:
+            if sayac.get(ad, 0) != 1:
+                hata("başvurulan blob tam bir kez bulunmalı: %s" % ad)
+            if not aday[ad].isfile():
+                hata("başvurulan blob düzenli dosya değil: %s" % ad)
+
+        govde = json.dumps(
+            [{"Config": yapilandirma, "RepoTags": [beklenen], "Layers": list(katmanlar)}]
+        ).encode("utf-8")
+
+        # Yalnızca başvurulan blob'lar (bir kez, taze başlıkla) ve üretilmiş manifest.json.
+        with tarfile.open(cikti_yolu, "w", format=tarfile.USTAR_FORMAT) as yeni_arsiv:
+            for ad in basvurulan:
+                uye = aday[ad]
+                bilgi = tarfile.TarInfo(ad)
+                bilgi.size = uye.size
+                bilgi.mode = 0o644
+                bilgi.mtime = 0
+                akis = arsiv.extractfile(uye)
+                if akis is None:
+                    hata("blob okunamadı: %s" % ad)
+                yeni_arsiv.addfile(bilgi, akis)
+            bilgi = tarfile.TarInfo("manifest.json")
+            bilgi.size = len(govde)
+            bilgi.mode = 0o644
+            bilgi.mtime = 0
+            yeni_arsiv.addfile(bilgi, io.BytesIO(govde))
+
+    print("arşiv doğrulandı ve yeniden yazıldı")
+
+
 try:
-    arsiv = tarfile.open(yol, "r:")
-except Exception as hata_:
-    hata("tar açılamadı: %s" % hata_)
-
-with arsiv:
-    for uye in arsiv:
-        ad = normalize(uye.name)
-        if not ad:
-            continue
-        if tehlikeli(ad):
-            hata("tehlikeli üye adı: %s" % ad)
-        if ad not in IZLENEN:
-            continue
-        sayac[ad] = sayac.get(ad, 0) + 1
-        if sayac[ad] > 1:
-            hata("yinelenen üye: %s" % ad)
-        if not uye.isfile():
-            hata("beklenen üye dosya değil: %s" % ad)
-        if uye.size > MAKS_UYE:
-            hata("üye çok büyük: %s" % ad)
-        akis = arsiv.extractfile(uye)
-        if akis is None:
-            hata("üye okunamadı: %s" % ad)
-        icerik[ad] = akis.read()
-
-if sayac.get("manifest.json", 0) != 1:
-    hata("manifest.json bulunamadı veya tek değil")
-
-manifest = yukle(icerik["manifest.json"], "manifest.json")
-if not isinstance(manifest, list) or len(manifest) != 1:
-    hata("manifest.json tek girdilik liste olmalı")
-girdi = manifest[0]
-if not isinstance(girdi, dict):
-    hata("manifest.json girdisi nesne olmalı")
-repo_tags = girdi.get("RepoTags")
-if repo_tags != [beklenen]:
-    hata("RepoTags beklenen etiketle eşleşmiyor: %r" % (repo_tags,))
-
-if "repositories" in icerik:
-    depolar = yukle(icerik["repositories"], "repositories")
-    if not isinstance(depolar, dict) or set(depolar.keys()) != {ima}:
-        hata("repositories yalnızca %s içerebilir" % ima)
-    etiketler = depolar[ima]
-    if not isinstance(etiketler, dict) or set(etiketler.keys()) != {sha}:
-        hata("repositories yalnızca %s etiketini içerebilir" % sha)
-
-if "index.json" in icerik:
-    dizin = yukle(icerik["index.json"], "index.json")
-    if not isinstance(dizin, dict):
-        hata("index.json nesne olmalı")
-    girdiler = dizin.get("manifests", [])
-    if not isinstance(girdiler, list):
-        hata("index.json manifests listesi olmalı")
-    for oge in girdiler:
-        if not isinstance(oge, dict):
-            hata("index.json girdisi nesne olmalı")
-        notlar = oge.get("annotations") or {}
-        if not isinstance(notlar, dict):
-            hata("index.json annotations nesne olmalı")
-        deger = notlar.get("io.containerd.image.name")
-        if deger is not None and deger != kok:
-            hata("index.json io.containerd.image.name beklenen değer değil: %s" % deger)
-        deger = notlar.get("org.opencontainers.image.ref.name")
-        if deger is not None and deger not in (sha, beklenen):
-            hata("index.json org.opencontainers.image.ref.name beklenen değer değil: %s" % deger)
-
-print("arşiv doğrulandı")
+    calistir()
+except SystemExit:
+    raise
+except BaseException as hata_:
+    sys.stderr.write("beklenmeyen hata: %s\n" % (hata_,))
+    sys.exit(1)
 PY
   )"; then
     yaz "HATA: arşiv doğrulaması başarısız: $dogrulama_cikti"
     exit 5
   fi
+  if [[ ! -s "$YENI_TAR" ]]; then
+    yaz "HATA: yeniden yazılan arşiv üretilemedi."
+    exit 5
+  fi
   yaz "DOĞRULAMA: $dogrulama_cikti"
+  # Yüklenen arşivler docker'a hiç verilmez; disk için şimdi silinir.
+  rm -f -- "$GZ" "$TAR"
 
   # 7) Güncellemeden ÖNCE mevcut servis imajını oku.
   local ONCEKI
@@ -316,7 +389,7 @@ PY
   yaz "ÖNCEKİ İMAJ: $ONCEKI"
 
   # 8) Yükle ve yayına al.
-  if ! docker load -i "$TAR"; then
+  if ! docker load -i "$YENI_TAR"; then
     yaz "HATA: docker load başarısız."
     exit 1
   fi
