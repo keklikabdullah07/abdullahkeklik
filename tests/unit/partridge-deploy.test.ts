@@ -1,4 +1,4 @@
-import { execFileSync, spawnSync } from "node:child_process";
+import { execFileSync, spawn, spawnSync } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -33,18 +33,50 @@ for ((i = 0; i < \${#args[@]}; i++)); do
   if [[ "\${args[$i]}" == "--format" ]]; then bicim="\${args[$((i + 1))]}"; fi
   if [[ "\${args[$i]}" == "--image" ]]; then imaj="\${args[$((i + 1))]}"; fi
 done
+durum_oku() {
+  local dizi="\${STUB_GUNCELLEME_DURUMLARI:-}"
+  if [[ -z "$dizi" ]]; then
+    printf '%s' "\${STUB_GUNCELLEME_DURUMU:-completed}"
+    return 0
+  fi
+  local sayac=0
+  if [[ -f "$STUB_DURUM_SAYAC" ]]; then
+    sayac="$(cat "$STUB_DURUM_SAYAC")"
+  fi
+  printf '%s' "$((sayac + 1))" > "$STUB_DURUM_SAYAC"
+  local IFS=,
+  local -a diziler=($dizi)
+  local adet=\${#diziler[@]}
+  local dizin=$sayac
+  if ((dizin >= adet)); then dizin=$((adet - 1)); fi
+  printf '%s' "\${diziler[$dizin]}"
+}
+
 case "\${args[0]:-}" in
   service)
     if [[ "\${args[1]:-}" == "inspect" ]]; then
       mevcut="$(cat "$STUB_DURUM")"
-      if [[ "$bicim" == *"UpdateStatus"* ]]; then
-        printf '%s|%s\\n' "$mevcut" "\${STUB_GUNCELLEME_DURUMU:-completed}"
+      if [[ "$bicim" == *"UpdateStatus"* && "$bicim" == *"ContainerSpec.Image"* ]]; then
+        printf '%s|%s\\n' "$mevcut" "$(durum_oku)"
+      elif [[ "$bicim" == *"UpdateStatus"* ]]; then
+        printf '%s\\n' "$(durum_oku)"
       else
         printf '%s\\n' "$mevcut"
       fi
       exit 0
     fi
     if [[ "\${args[1]:-}" == "update" ]]; then
+      if [[ "\${STUB_GUNCELLEME_DURAKLA:-0}" == "1" && ! -e "$STUB_GUNCELLEME_SERBEST" ]]; then
+        : > "$STUB_GUNCELLEME_SINYAL"
+        for ((k = 0; k < 400; k++)); do
+          [[ -e "$STUB_GUNCELLEME_SERBEST" ]] && break
+          sleep 0.05
+        done
+      fi
+      if [[ -n "\${STUB_GUNCELLEME_UYKU:-}" && ! -e "$STUB_UYKU_YAPILDI" ]]; then
+        : > "$STUB_UYKU_YAPILDI"
+        exec sleep "$STUB_GUNCELLEME_UYKU"
+      fi
       if [[ "\${STUB_GUNCELLEME_BASARISIZ:-0}" == "1" ]]; then exit 1; fi
       printf '%s' "$imaj" > "$STUB_DURUM"
       exit 0
@@ -68,6 +100,16 @@ esac
 exit 0
 `;
 
+const GERCEK_TIMEOUT = execFileSync("bash", ["-c", "command -v timeout"], {
+  encoding: "utf8",
+}).trim();
+
+/** Betiğin service update çağrılarını gerçekten `timeout` ile sardığını kaydeder. */
+const TIMEOUT_VEKILI = `#!/usr/bin/env bash
+printf '%s\\n' "$*" >> "$STUB_TIMEOUT_GUNLUK"
+exec "${GERCEK_TIMEOUT}" "$@"
+`;
+
 const CURL_VEKILI = `#!/usr/bin/env bash
 printf '%s\\n' "$*" >> "$STUB_CURL_GUNLUK"
 if [[ "\${STUB_CURL_BASARISIZ:-0}" == "1" ]]; then exit 22; fi
@@ -85,6 +127,11 @@ let dockerGunluk = "";
 let curlGunluk = "";
 let yuklenenYolu = "";
 let yuklenenDizinYolu = "";
+let sinyalYolu = "";
+let serbestYolu = "";
+let uykuYapildiYolu = "";
+let durumSayacYolu = "";
+let timeoutGunluk = "";
 
 function vekilYaz(ad: string, icerik: string): void {
   const yol = path.join(binDizini, ad);
@@ -199,27 +246,129 @@ function gecerliUyeler(): HamUye[] {
   ];
 }
 
+function timeoutSatirlari(): string[] {
+  if (!fs.existsSync(timeoutGunluk)) return [];
+  return fs
+    .readFileSync(timeoutGunluk, "utf8")
+    .split("\n")
+    .filter((satir) => satir.length > 0);
+}
+
+/** UpdateStatus.State kaç kez okundu? */
+function okunanDurumSayisi(): number {
+  if (!fs.existsSync(durumSayacYolu)) return 0;
+  return Number.parseInt(fs.readFileSync(durumSayacYolu, "utf8").trim(), 10);
+}
+
+function ortam(ek: Record<string, string>): NodeJS.ProcessEnv {
+  return {
+    ...process.env,
+    PATH: `${binDizini}${path.delimiter}${process.env.PATH ?? ""}`,
+    SSH_ORIGINAL_COMMAND: SHA,
+    PARTRIDGE_LOG: logYolu,
+    PARTRIDGE_LOCK: kilitYolu,
+    PARTRIDGE_TMP: geciciKok,
+    PARTRIDGE_BEKLE: "0",
+    STUB_DOCKER_GUNLUK: dockerGunluk,
+    STUB_CURL_GUNLUK: curlGunluk,
+    STUB_DURUM: durumDosyasi,
+    STUB_ETIKETLER: etiketDosyasi,
+    STUB_YUKLENEN: yuklenenYolu,
+    STUB_YUKLENEN_DIZIN: yuklenenDizinYolu,
+    STUB_GUNCELLEME_SINYAL: sinyalYolu,
+    STUB_GUNCELLEME_SERBEST: serbestYolu,
+    STUB_UYKU_YAPILDI: uykuYapildiYolu,
+    STUB_DURUM_SAYAC: durumSayacYolu,
+    STUB_TIMEOUT_GUNLUK: timeoutGunluk,
+    ...ek,
+  };
+}
+
+function bekleDosya(yol: string, zamanAsimiMs = 15000): Promise<void> {
+  return new Promise((cozumle, reddet) => {
+    const baslangic = Date.now();
+    const denetle = (): void => {
+      if (fs.existsSync(yol)) {
+        cozumle();
+        return;
+      }
+      if (Date.now() - baslangic > zamanAsimiMs) {
+        reddet(new Error(`zaman aşımı: ${yol}`));
+        return;
+      }
+      setTimeout(denetle, 20);
+    };
+    denetle();
+  });
+}
+
+/**
+ * Betiği asenkron çalıştırır; vekil servis güncellemesinin ortasında sinyal verir,
+ * test o anda çocuğun stdout okuyucusunu kapatır (SSH bağlantısı koptu).
+ */
+function calistirKopuk(girdi: Buffer, ek: Record<string, string> = {}) {
+  return new Promise<{ status: number | null; stdout: string; stderr: string }>(
+    (cozumle, reddet) => {
+      const cocuk = spawn("bash", [BETIK], { env: ortam(ek), stdio: ["pipe", "pipe", "pipe"] });
+      const ciktiAkisi = cocuk.stdout;
+      const hataAkisi = cocuk.stderr;
+      const girdiAkisi = cocuk.stdin;
+      if (!ciktiAkisi || !hataAkisi || !girdiAkisi) {
+        cocuk.kill("SIGKILL");
+        reddet(new Error("çocuk süreç akışları kurulamadı"));
+        return;
+      }
+
+      let stdout = "";
+      let stderr = "";
+
+      ciktiAkisi.setEncoding("utf8");
+      ciktiAkisi.on("data", (parca: string) => {
+        stdout += parca;
+      });
+      ciktiAkisi.on("error", () => {});
+      hataAkisi.setEncoding("utf8");
+      hataAkisi.on("data", (parca: string) => {
+        stderr += parca;
+      });
+      hataAkisi.on("error", () => {});
+      girdiAkisi.on("error", () => {});
+      girdiAkisi.end(girdi);
+
+      const zamanAsimi = setTimeout(() => {
+        cocuk.kill("SIGKILL");
+        reddet(new Error("betik zaman aşımına uğradı"));
+      }, 30000);
+
+      cocuk.on("error", (hata) => {
+        clearTimeout(zamanAsimi);
+        reddet(hata);
+      });
+      cocuk.on("close", (kod) => {
+        clearTimeout(zamanAsimi);
+        cozumle({ status: kod, stdout, stderr });
+      });
+
+      bekleDosya(sinyalYolu)
+        .then(() => {
+          ciktiAkisi.destroy();
+          fs.writeFileSync(serbestYolu, "");
+        })
+        .catch((hata: unknown) => {
+          clearTimeout(zamanAsimi);
+          cocuk.kill("SIGKILL");
+          reddet(hata instanceof Error ? hata : new Error(String(hata)));
+        });
+    },
+  );
+}
+
 function calistir(girdi: string | Buffer, ek: Record<string, string> = {}) {
   return spawnSync("bash", [BETIK], {
     input: girdi,
     encoding: "utf8",
     timeout: 30000,
-    env: {
-      ...process.env,
-      PATH: `${binDizini}${path.delimiter}${process.env.PATH ?? ""}`,
-      SSH_ORIGINAL_COMMAND: SHA,
-      PARTRIDGE_LOG: logYolu,
-      PARTRIDGE_LOCK: kilitYolu,
-      PARTRIDGE_TMP: geciciKok,
-      PARTRIDGE_BEKLE: "0",
-      STUB_DOCKER_GUNLUK: dockerGunluk,
-      STUB_CURL_GUNLUK: curlGunluk,
-      STUB_DURUM: durumDosyasi,
-      STUB_ETIKETLER: etiketDosyasi,
-      STUB_YUKLENEN: yuklenenYolu,
-      STUB_YUKLENEN_DIZIN: yuklenenDizinYolu,
-      ...ek,
-    },
+    env: ortam(ek),
   });
 }
 
@@ -237,8 +386,14 @@ beforeEach(() => {
   yuklenenYolu = path.join(dizin, "yuklenen.tar");
   yuklenenDizinYolu = path.join(dizin, "yuklenen-dizin");
   curlGunluk = path.join(dizin, "curl-cagrilari");
+  sinyalYolu = path.join(dizin, "guncelleme-sinyali");
+  serbestYolu = path.join(dizin, "guncelleme-serbest");
+  uykuYapildiYolu = path.join(dizin, "uyku-yapildi");
+  durumSayacYolu = path.join(dizin, "durum-sayaci");
+  timeoutGunluk = path.join(dizin, "timeout-cagrilari");
   vekilYaz("docker", DOCKER_VEKILI);
   vekilYaz("curl", CURL_VEKILI);
+  vekilYaz("timeout", TIMEOUT_VEKILI);
   fs.writeFileSync(durumDosyasi, `partridge-app:${ONCEKI_SHA}`);
   // En yeniden eskiye yerel etiketler; "latest" 40 haneli olmadığı için dokunulmamalı.
   fs.writeFileSync(etiketDosyasi, [SHA, ESKI1, ESKI2, ESKI3, "latest", ONCEKI_SHA].join("\n"));
@@ -572,4 +727,122 @@ describe("partridge-deploy.sh — arşiv yeniden yazma (spec 0037)", () => {
     expect(dizin).not.toContain("imaj.tar");
     expect(dizin).not.toContain("imaj.tar.gz");
   });
+});
+
+describe("partridge-deploy.sh — dayanıklılık (spec 0037, 2. tur)", () => {
+  it("sayısal olmayan PARTRIDGE_GUNCELLE_SN reddedilir", () => {
+    const sonuc = calistir(arsivYaz(gecerliUyeler()), { PARTRIDGE_GUNCELLE_SN: "abc" });
+
+    expect(sonuc.status).toBe(1);
+    expect(dockerSatirlari()).toEqual([]);
+  });
+
+  it("kilit alındıktan sonra öldürülmüş çalışmaların kalıntıları silinir, yabancı dizinler kalır", () => {
+    const kalinti = path.join(geciciKok, "partridge-deploy.abc123");
+    fs.mkdirSync(kalinti);
+    fs.writeFileSync(path.join(kalinti, "imaj.tar"), "kalıntı");
+    const yabanciDizin = path.join(geciciKok, "baska-dizin");
+    fs.mkdirSync(yabanciDizin);
+    fs.writeFileSync(path.join(yabanciDizin, "dosya"), "dokunulma");
+    const yabanciDosya = path.join(geciciKok, "partridge-deploy.dosya");
+    fs.writeFileSync(yabanciDosya, "dosya");
+    const benzerAd = path.join(geciciKok, "xpartridge-deploy.def456");
+    fs.mkdirSync(benzerAd);
+
+    const sonuc = calistir(arsivYaz(gecerliUyeler()));
+
+    expect(sonuc.status).toBe(0);
+    expect(fs.existsSync(kalinti)).toBe(false);
+    expect(fs.existsSync(yabanciDizin)).toBe(true);
+    expect(fs.readFileSync(path.join(yabanciDizin, "dosya"), "utf8")).toBe("dokunulma");
+    expect(fs.existsSync(yabanciDosya)).toBe(true);
+    expect(fs.existsSync(benzerAd)).toBe(true);
+  });
+
+  it("canlı commit yeniden dağıtılırken load ve güncelleme atlanır", () => {
+    fs.writeFileSync(durumDosyasi, `${BEKLENEN_ETIKET}@sha256:${"f".repeat(64)}`);
+
+    const sonuc = calistir(arsivYaz(gecerliUyeler()));
+    const satirlar = dockerSatirlari();
+
+    expect(sonuc.status).toBe(0);
+    expect(sonuc.stdout).toContain(`ZATEN YAYINDA: ${SHA}`);
+    expect(satirlar.filter((satir) => satir.startsWith("load"))).toEqual([]);
+    expect(satirlar.filter((satir) => satir.startsWith("service update"))).toEqual([]);
+    expect(satirlar.filter((satir) => satir.startsWith("rmi"))).toEqual([]);
+    expect(curlSatirlari().length).toBe(1);
+  });
+
+  it("canlı commit doğrulaması başarısızsa geri alma yapılmadan 6 ile çıkar", () => {
+    fs.writeFileSync(durumDosyasi, `${BEKLENEN_ETIKET}@sha256:${"f".repeat(64)}`);
+
+    const sonuc = calistir(arsivYaz(gecerliUyeler()), { STUB_CURL_BASARISIZ: "1" });
+    const satirlar = dockerSatirlari();
+
+    expect(sonuc.status).toBe(6);
+    expect(curlSatirlari().length).toBe(10);
+    expect(satirlar.filter((satir) => satir.startsWith("load"))).toEqual([]);
+    expect(satirlar.filter((satir) => satir.startsWith("service update"))).toEqual([]);
+    expect(sonuc.stdout).not.toContain("GERİ ALMA");
+  });
+
+  it("güncelleme zaman aşımı başarısızlıktır ve geri alma önceki imajı yeniden gönderir", () => {
+    const sonuc = calistir(arsivYaz(gecerliUyeler()), {
+      PARTRIDGE_GUNCELLE_SN: "1",
+      STUB_GUNCELLEME_UYKU: "5",
+    });
+    const guncellemeler = dockerSatirlari().filter((satir) => satir.startsWith("service update"));
+    const sarilanlar = timeoutSatirlari().filter((satir) =>
+      satir.includes("docker service update"),
+    );
+
+    expect(sonuc.status).toBe(6);
+    expect(guncellemeler.length).toBe(2);
+    expect(guncellemeler[0]).toContain(`--image partridge-app:${SHA}`);
+    expect(guncellemeler[1]).toContain(`--image partridge-app:${ONCEKI_SHA}`);
+    expect(sarilanlar.length).toBe(2);
+    expect(sarilanlar[0].startsWith("1 ")).toBe(true);
+    expect(sarilanlar[1].startsWith("1 ")).toBe(true);
+    expect(fs.readFileSync(durumDosyasi, "utf8")).toBe(`partridge-app:${ONCEKI_SHA}`);
+    expect(sonuc.stdout).toContain("GERİ ALMA BAŞARILI");
+  }, 30000);
+
+  it("güncelleme durumu updating → completed olduğunda doğrulama geçer", () => {
+    const sonuc = calistir(arsivYaz(gecerliUyeler()), {
+      STUB_GUNCELLEME_DURUMLARI: "updating,completed",
+    });
+
+    expect(sonuc.status).toBe(0);
+    expect(okunanDurumSayisi()).toBe(2);
+  });
+
+  it("güncelleme durumu hep updating kalırsa 10 yoklamadan sonra başarısız olur", () => {
+    const sonuc = calistir(arsivYaz(gecerliUyeler()), { STUB_GUNCELLEME_DURUMLARI: "updating" });
+
+    expect(sonuc.status).toBe(6);
+    expect(okunanDurumSayisi()).toBe(10);
+    expect(sonuc.stdout).toContain("GERİ ALMA BAŞARILI");
+  }, 30000);
+
+  it("rollback_* durumu ilk yoklamada reddedilir", () => {
+    const sonuc = calistir(arsivYaz(gecerliUyeler()), {
+      STUB_GUNCELLEME_DURUMLARI: "rollback_paused",
+    });
+
+    expect(sonuc.status).toBe(6);
+    expect(okunanDurumSayisi()).toBe(1);
+  });
+
+  it("SSH bağlantısı koparsa betik ve geri alma durmaz", async () => {
+    const sonuc = await calistirKopuk(arsivYaz(gecerliUyeler()), {
+      STUB_CURL_BASARISIZ: "1",
+      STUB_GUNCELLEME_DURAKLA: "1",
+    });
+    const guncellemeler = dockerSatirlari().filter((satir) => satir.startsWith("service update"));
+
+    expect(sonuc.status).toBe(6);
+    expect(guncellemeler.length).toBe(2);
+    expect(guncellemeler[1]).toContain(`--image partridge-app:${ONCEKI_SHA}`);
+    expect(fs.readFileSync(logYolu, "utf8")).toContain("GERİ ALMA BAŞARILI");
+  }, 40000);
 });

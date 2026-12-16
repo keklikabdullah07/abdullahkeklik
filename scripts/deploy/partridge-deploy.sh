@@ -18,9 +18,11 @@ GECICI_KOK="${PARTRIDGE_TMP:-/var/tmp}"
 MAKS_GZ="${PARTRIDGE_MAX_GZ:-419430400}"
 MAKS_TAR="${PARTRIDGE_MAX_TAR:-1073741824}"
 BEKLE="${PARTRIDGE_BEKLE:-3}"
+GUNCELLE_SN="${PARTRIDGE_GUNCELLE_SN:-300}"
 
 yaz() {
-  printf '%s\n' "$*"
+  # SSH bağlantısı koparsa yazma hatası (EPIPE) yayını ve geri almayı durdurmamalıdır.
+  printf '%s\n' "$*" 2>/dev/null || true
 }
 
 sayi_mi() {
@@ -41,24 +43,36 @@ etiket_ayikla() {
 # Servis imajı beklenen etiketle başlıyor mu ve güncelleme durumu sağlıklı mı?
 sirket_dogrula() {
   local beklenen="$1"
-  local bilgi imaj durum
-  if ! bilgi="$(docker service inspect --format '{{.Spec.TaskTemplate.ContainerSpec.Image}}|{{if .UpdateStatus}}{{.UpdateStatus.State}}{{else}}none{{end}}' "$SERVIS")"; then
+  local imaj durum deneme
+  if ! imaj="$(docker service inspect --format '{{.Spec.TaskTemplate.ContainerSpec.Image}}' "$SERVIS")"; then
     yaz "DOĞRULAMA: servis bilgisi okunamadı."
     return 1
   fi
-  imaj="${bilgi%%|*}"
-  durum="${bilgi##*|}"
   if [[ "$imaj" != "$beklenen"* ]]; then
     yaz "DOĞRULAMA: servis imajı beklenen etiketle başlamıyor."
     return 1
   fi
-  case "$durum" in
-    rollback_* | paused)
-      yaz "DOĞRULAMA: güncelleme durumu kabul edilemez: $durum"
+  # Güncelleme durumu en çok 10 kez yoklanır; "updating" sonsuza dek süremez.
+  for ((deneme = 1; deneme <= 10; deneme++)); do
+    if ! durum="$(docker service inspect --format '{{if .UpdateStatus}}{{.UpdateStatus.State}}{{else}}none{{end}}' "$SERVIS")"; then
+      yaz "DOĞRULAMA: servis bilgisi okunamadı."
       return 1
-      ;;
-  esac
-  return 0
+    fi
+    case "$durum" in
+      completed | none)
+        return 0
+        ;;
+      rollback_* | paused)
+        yaz "DOĞRULAMA: güncelleme durumu kabul edilemez: $durum"
+        return 1
+        ;;
+    esac
+    if ((deneme < 10)); then
+      sleep "$BEKLE"
+    fi
+  done
+  yaz "DOĞRULAMA: güncelleme durumu 10 denemede tamamlanmadı: $durum"
+  return 1
 }
 
 # Yerel çözümleyici üzerinden site ayakta mı? En çok 10 deneme.
@@ -79,13 +93,9 @@ saglik_kontrolu() {
 
 # Başarısız yayından sonra servisi ONCEKI imaja döndürür.
 geri_al() {
-  local simdiki sonra
-  simdiki="$(docker service inspect --format '{{.Spec.TaskTemplate.ContainerSpec.Image}}' "$SERVIS" 2>/dev/null || true)"
-  if [[ "$simdiki" == "$ONCEKI" ]]; then
-    yaz "GERİ ALMA: servis zaten önceki imajda; ek işlem yok."
-    return 0
-  fi
-  if docker service update --quiet --detach=false --image "$ONCEKI" --update-order start-first --update-failure-action rollback "$SERVIS"; then
+  local sonra
+  # Zaman aşımından sonra servis durumu belirsizdir; önceki imaj her zaman yeniden gönderilir.
+  if timeout "$GUNCELLE_SN" docker service update --quiet --detach=false --image "$ONCEKI" --update-order start-first --update-failure-action rollback "$SERVIS"; then
     sonra="$(docker service inspect --format '{{.Spec.TaskTemplate.ContainerSpec.Image}}' "$SERVIS" 2>/dev/null || true)"
     if [[ "$sonra" == "$ONCEKI"* ]]; then
       yaz "GERİ ALMA BAŞARILI: servis önceki imaja döndü."
@@ -154,7 +164,10 @@ ana() {
     exit 3
   fi
 
-  # 3) Geçici dizin ve tuzak.
+  # 3) Öldürülmüş çalışmaların kalıntıları (kilit bizde olduğundan güvenli) silinir.
+  find "$GECICI_KOK" -maxdepth 1 -type d -name 'partridge-deploy.*' -exec rm -rf -- {} + 2>/dev/null || true
+
+  # 4) Geçici dizin ve tuzak.
   local GECICI
   GECICI="$(mktemp -d "$GECICI_KOK/partridge-deploy.XXXXXX")"
   trap 'rm -rf -- "$GECICI"' EXIT
@@ -164,7 +177,7 @@ ana() {
   local TAR="$GECICI/imaj.tar"
   local YENI_TAR="$GECICI/imaj-yeni.tar"
 
-  # 4) Akışı sınırla: en çok MAKS_GZ+1 bayt diske yazılır.
+  # 5) Akışı sınırla: en çok MAKS_GZ+1 bayt diske yazılır.
   if ! head -c "$((MAKS_GZ + 1))" >"$GZ"; then
     yaz "HATA: arşiv akışı okunamadı."
     exit 4
@@ -176,7 +189,7 @@ ana() {
     exit 4
   fi
 
-  # 5) Açma: en çok MAKS_TAR+1 bayt; SIGPIPE durumunda da temiz çıkış 4.
+  # 6) Açma: en çok MAKS_TAR+1 bayt; SIGPIPE durumunda da temiz çıkış 4.
   # Not: PIPESTATUS, araya komut girmeden okunmalı (local bile durumu sıfırlar).
   local gz_durum
   set +o pipefail
@@ -194,7 +207,7 @@ ana() {
     exit 4
   fi
 
-  # 6) Arşiv doğrulaması ve yeniden yazımı: docker load ASLA yüklenen arşivi almaz.
+  # 7) Arşiv doğrulaması ve yeniden yazımı: docker load ASLA yüklenen arşivi almaz.
   #    python3 yüklenen arşivi okur, doğrular ve YALNIZCA başvurulan blob'ları ile
   #    üretilmiş manifest.json'u içeren YENİ bir arşiv yazar; docker yalnızca onu görür.
   local dogrulama_cikti
@@ -380,7 +393,7 @@ PY
   # Yüklenen arşivler docker'a hiç verilmez; disk için şimdi silinir.
   rm -f -- "$GZ" "$TAR"
 
-  # 7) Güncellemeden ÖNCE mevcut servis imajını oku.
+  # 8) Güncellemeden ÖNCE mevcut servis imajını oku.
   local ONCEKI
   if ! ONCEKI="$(docker service inspect --format '{{.Spec.TaskTemplate.ContainerSpec.Image}}' "$SERVIS")"; then
     yaz "HATA: mevcut servis imajı okunamadı."
@@ -388,7 +401,21 @@ PY
   fi
   yaz "ÖNCEKİ İMAJ: $ONCEKI"
 
-  # 8) Yükle ve yayına al.
+  # 9) Aynı commit zaten yayındaysa (digest yok sayılır) yükleme ve güncelleme yapılmaz.
+  if [[ "${ONCEKI%%@*}" == "$ETIKET" ]]; then
+    if ! sirket_dogrula "$ETIKET"; then
+      yaz "HATA: servis doğrulaması başarısız."
+      exit 6
+    fi
+    if ! saglik_kontrolu; then
+      yaz "HATA: sağlık kontrolü başarısız."
+      exit 6
+    fi
+    yaz "ZATEN YAYINDA: $SHA"
+    exit 0
+  fi
+
+  # 10) Yükle ve yayına al.
   if ! docker load -i "$YENI_TAR"; then
     yaz "HATA: docker load başarısız."
     exit 1
@@ -397,13 +424,13 @@ PY
     yaz "HATA: yüklenen imaj bulunamadı."
     exit 1
   fi
-  if ! docker service update --quiet --detach=false --image "$ETIKET" --update-order start-first --update-failure-action rollback "$SERVIS"; then
+  if ! timeout "$GUNCELLE_SN" docker service update --quiet --detach=false --image "$ETIKET" --update-order start-first --update-failure-action rollback "$SERVIS"; then
     yaz "HATA: servis güncellemesi başarısız."
     geri_al
     exit 6
   fi
 
-  # 9) Doğrulama ve sağlık kontrolü.
+  # 11) Doğrulama ve sağlık kontrolü.
   if ! sirket_dogrula "$ETIKET"; then
     yaz "HATA: servis doğrulaması başarısız."
     geri_al
@@ -415,7 +442,7 @@ PY
     exit 6
   fi
 
-  # 10) Eski etiketlerin temizliği (asla deploy'u bozmaz).
+  # 12) Eski etiketlerin temizliği (asla deploy'u bozmaz).
   temizlik || true
 
   yaz "DEPLOY BASARILI: $SHA"
@@ -423,7 +450,7 @@ PY
 }
 
 # Sayısal ayarları doğrula.
-for deger in "$MAKS_GZ" "$MAKS_TAR" "$BEKLE" "$KORUNAN_SON"; do
+for deger in "$MAKS_GZ" "$MAKS_TAR" "$BEKLE" "$KORUNAN_SON" "$GUNCELLE_SN"; do
   if ! sayi_mi "$deger"; then
     printf 'HATA: sayısal ayar geçersiz.\n' >&2
     exit 1
@@ -436,9 +463,13 @@ if ! mkdir -p "$(dirname "$LOG")" 2>/dev/null || ! : >>"$LOG"; then
   exit 1
 fi
 
+# Kopan SSH bağlantısı betiği ve geri almayı durdurmamalıdır: PIPE/HUP yok sayılır,
+# tee ise okuyucusu kapansa bile günlüğe yazmaya devam eder.
+trap '' PIPE HUP
+
 # Çıktı hem stdout'a hem günlüğe gider; çıkış kodu ana işlevden korunur.
 set +e
-ana 2>&1 | tee -a "$LOG"
+ana 2>&1 | tee --output-error=warn-nopipe -a "$LOG"
 durum="${PIPESTATUS[0]}"
 set -e
 exit "$durum"
