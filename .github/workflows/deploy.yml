@@ -1,0 +1,165 @@
+name: deploy
+
+on:
+  push:
+    branches:
+      - main
+    paths-ignore:
+      - "docs/**"
+      - "specs/**"
+      - "**/*.md"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  # Derle isligi: gizli deger KULLANMAZ. Imaji uretir ve artifact olarak saklar.
+  build:
+    name: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      # Elle calistirma yalnizca main dalinda gecerli.
+      - name: Dal kontrolu
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          REF_NAME: ${{ github.ref }}
+        run: |
+          set -euo pipefail
+          if [ "$EVENT_NAME" = "workflow_dispatch" ] && [ "$REF_NAME" != "refs/heads/main" ]; then
+            echo "HATA: Tek seferlik yayin yalnizca 'main' dalindan yapilabilir. Secilen dal: $REF_NAME" >&2
+            echo "Lutfen Actions > deploy > Run workflow ekraninda 'main' dalini secin." >&2
+            exit 1
+          fi
+
+      # Kodu indir; kimlik bilgileri diske yazilmasin.
+      - name: Kodu indir
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+
+      # Node 24 + npm onbellegi.
+      - name: Node kur
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Bagimliliklari kur
+        run: npm ci
+
+      # Kanit zinciri: tip -> lint -> test -> bilinmeyenler -> drift.
+      - name: Kontrolleri calistir
+        run: bash scripts/check
+
+      # Buildx calistirici.
+      - name: Buildx hazirla
+        uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3
+
+      # Imaji derle ve etiketle; GitHub Actions onbellegi ile hizlandir.
+      - name: Imaji derle
+        uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6
+        with:
+          context: .
+          target: runner
+          tags: partridge-app:${{ github.sha }}
+          load: true
+          provenance: false
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      # Imaji calistir; canli servis ortamini taklit et.
+      - name: Imaji calistir
+        env:
+          IMAGE: partridge-app:${{ github.sha }}
+        run: |
+          set -euo pipefail
+          docker rm -f site >/dev/null 2>&1 || true
+          docker run -d --name site --memory 512m -e PORT=3000 -p 127.0.0.1:3042:3042 "$IMAGE"
+          # En fazla 90 saniye saglik durumu healthy bekle.
+          for saniye in $(seq 1 90); do
+            durum="$(docker inspect --format '{{.State.Health.Status}}' site 2>/dev/null || true)"
+            if [ "$durum" = "healthy" ]; then
+              echo "Saglikli: site hazir."
+              exit 0
+            fi
+            if [ "$(docker inspect --format '{{.State.Running}}' site 2>/dev/null || true)" != "true" ]; then
+              echo "Konteyner durdu."
+              break
+            fi
+            sleep 1
+          done
+          echo "Saglik kontrolu basarisiz. Gunlukler:"
+          docker logs site || true
+          exit 1
+
+      - name: Playwright kur
+        run: npx playwright install --with-deps chromium
+
+      - name: Uctan uca testler
+        env:
+          BASE_URL: http://127.0.0.1:3042
+        run: npx playwright test
+
+      - name: Test gunluklerini goster
+        if: failure()
+        run: docker logs site || true
+
+      # Yayin gerceklesecekse imaji artifact olarak sakla; gizli deger kullanma.
+      - name: Imaji artifact olarak sakla
+        if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || vars.DEPLOY_ENABLED == 'true')
+        env:
+          SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          docker save "partridge-app:$SHA" | gzip -1 > imaj.tar.gz
+
+      - name: Imaj artifactini yukle
+        if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || vars.DEPLOY_ENABLED == 'true')
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: imaj
+          path: imaj.tar.gz
+          retention-days: 1
+          compression-level: 0
+          if-no-files-found: error
+          overwrite: true
+
+  # Yayin isligi: yalnizca gizli degerler bu iste kullanilir.
+  deploy:
+    name: deploy
+    needs: build
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || vars.DEPLOY_ENABLED == 'true')
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    environment: production
+    permissions: {}
+    steps:
+      - name: Imaj artifactini indir
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: imaj
+
+      # Yalnizca bu adimda gizli degerler kullanilir.
+      - name: VDS'e dagit
+        env:
+          SSH_KEY: ${{ secrets.VDS_DEPLOY_KEY }}
+          KNOWN_HOSTS: ${{ secrets.VDS_KNOWN_HOSTS }}
+          VDS_HOST: ${{ secrets.VDS_HOST }}
+          VDS_PORT: ${{ secrets.VDS_PORT }}
+          SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          umask 077
+          mkdir -p ~/.ssh
+          chmod 700 ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/known_hosts
+          ssh -i ~/.ssh/deploy_key -p "$VDS_PORT" -o BatchMode=yes -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o ServerAliveInterval=15 -o ServerAliveCountMax=8 -o ConnectTimeout=20 "root@$VDS_HOST" "$SHA" < imaj.tar.gz
