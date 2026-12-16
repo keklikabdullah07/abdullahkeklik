@@ -352,7 +352,8 @@ test.describe("Partridge — Müşteri Odaklı Ana Sayfa (Spec 0032)", () => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto("/");
 
-    const toggle = page.getByRole("button", { name: /Menü/i });
+    // Kaydedilen dil EN olarak korunduğu için düğmenin erişilebilir adı "Open menu"; eski ad yalnızca hidrasyon öncesinde eşleşiyordu.
+    const toggle = page.getByRole("button", { name: "Open menu" });
     await expect(toggle).toBeVisible();
     await toggle.click();
 
