@@ -2,6 +2,7 @@
 
 import { ProjectGallery } from "@/components/ProjectGallery";
 import { ProjectPreview } from "@/components/ProjectPreview";
+import { ProjectSections } from "@/components/ProjectSections";
 import { ProjectSourceBadge } from "@/components/ProjectSourceBadge";
 import { useI18n } from "@/context/LanguageContext";
 import type { Project, ProjectGalleryItem } from "@/types/project";
@@ -36,6 +37,8 @@ export function ProjectDetailView({
   liveUrl,
 }: ProjectDetailViewProps) {
   const { locale, t } = useI18n();
+  // Anlatım bölümü olan projede başlık ve önizleme geniş ekranda yan yana durur.
+  const hasSections = (project.sections?.length ?? 0) > 0;
 
   return (
     <main className="min-h-screen bg-canvas text-ink selection:bg-primary selection:text-primary-contrast transition-colors">
@@ -75,24 +78,30 @@ export function ProjectDetailView({
       </header>
 
       {/* Proje Başlık ve Hero Alanı */}
-      <section className="max-w-7xl mx-auto px-6 md:px-12 pt-16 md:pt-24 pb-12 border-b border-hairline">
-        <div className="flex flex-wrap items-center gap-3 text-xs font-mono text-ink-muted uppercase tracking-widest mb-4">
-          <span>
-            {t.projectDetail.project} [{projectNumber}]
-          </span>
-          <ProjectSourceBadge source={project.source} />
+      <section
+        className={`max-w-7xl mx-auto px-6 md:px-12 pt-16 md:pt-24 pb-12 border-b border-hairline ${
+          hasSections ? "lg:grid lg:grid-cols-12 lg:gap-12 lg:items-center" : ""
+        }`}
+      >
+        <div className={hasSections ? "lg:col-span-5" : undefined}>
+          <div className="flex flex-wrap items-center gap-3 text-xs font-mono text-ink-muted uppercase tracking-widest mb-4">
+            <span>
+              {t.projectDetail.project} [{projectNumber}]
+            </span>
+            <ProjectSourceBadge source={project.source} />
+          </div>
+
+          <h1 className="text-4xl sm:text-6xl md:text-7xl font-bold tracking-tight text-ink font-sans leading-[1.05]">
+            {project.title}
+          </h1>
+
+          <p className="text-lg sm:text-2xl font-light text-ink-body font-sans mt-6 max-w-3xl leading-relaxed">
+            {project.tagline[locale]}
+          </p>
         </div>
 
-        <h1 className="text-4xl sm:text-6xl md:text-7xl font-bold tracking-tight text-ink font-sans leading-[1.05]">
-          {project.title}
-        </h1>
-
-        <p className="text-lg sm:text-2xl font-light text-ink-body font-sans mt-6 max-w-3xl leading-relaxed">
-          {project.tagline[locale]}
-        </p>
-
         {/* Hero önizleme çerçevesi (16:10) */}
-        <div className="mt-10 max-w-4xl">
+        <div className={hasSections ? "mt-10 lg:mt-0 lg:col-span-7" : "mt-10 max-w-4xl"}>
           <ProjectPreview project={project} variant="hero" priority />
         </div>
       </section>
@@ -112,7 +121,11 @@ export function ProjectDetailView({
             )}
 
             {(project.year || project.discipline) && (
-              <div className="border-b border-hairline pb-4 flex justify-between items-center">
+              <div
+                className={`border-b border-hairline pb-4 flex justify-between ${
+                  hasSections ? "items-start gap-6" : "items-center"
+                }`}
+              >
                 {project.year && (
                   <div>
                     <span className="text-[10px] font-mono text-ink-muted uppercase tracking-widest">
@@ -195,6 +208,9 @@ export function ProjectDetailView({
               {project.description[locale]}
             </p>
           </section>
+
+          {/* Anlatım bölümleri — yalnız veri dosyasında tanımlıysa */}
+          <ProjectSections sections={project.sections} />
 
           {/* Galeri — yalnızca tanımlıysa render edilir */}
           <ProjectGallery items={galleryItems} />

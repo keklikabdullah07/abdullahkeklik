@@ -39,6 +39,8 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const siteUrl = SITE_URL;
   const projectUrl = `${siteUrl}/works/${project.slug}`;
 
+  const share = project.shareImage ?? { src: "/logo-monogram-ar.png", width: 1200, height: 630 };
+
   return {
     title,
     description,
@@ -52,9 +54,9 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       type: "article",
       images: [
         {
-          url: "/logo-monogram-ar.png",
-          width: 1200,
-          height: 630,
+          url: share.src,
+          width: share.width,
+          height: share.height,
           alt: project.title,
         },
       ],
@@ -63,7 +65,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       card: "summary_large_image",
       title,
       description,
-      images: ["/logo-monogram-ar.png"],
+      images: [share.src],
     },
   };
 }

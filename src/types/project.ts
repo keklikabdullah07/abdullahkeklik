@@ -23,6 +23,29 @@ export interface ProjectGalleryItem {
   alt: LocalizedText | string;
 }
 
+/** Ayrıntı bölümünün ek görseli; boyutlar yerleşim kaymasını önler. */
+export interface ProjectSectionImage extends ProjectGalleryItem {
+  width: number;
+  height: number;
+  caption: LocalizedText;
+}
+
+/** Ayrıntı bölümündeki tek madde. */
+export interface ProjectSectionItem {
+  title?: LocalizedText;
+  text: LocalizedText;
+}
+
+/** Detay sayfasının veri dosyasından gelen isteğe bağlı anlatım bölümü. */
+export interface ProjectSection {
+  id: string;
+  heading: LocalizedText;
+  body?: LocalizedText;
+  items?: ProjectSectionItem[];
+  /** Ek görsel; verilmezse bölüm yalnız metinle çizilir. Proje başına en çok 3. */
+  image?: ProjectSectionImage;
+}
+
 export interface Project {
   id: string;
   title: string;
@@ -47,10 +70,14 @@ export interface Project {
   repoSlug?: string;
   /** 16:10 önizleme görseli: "/projects/<slug>-preview.webp" */
   previewImage?: string;
+  /** Paylaşım (Open Graph) görseli; tanımlı değilse site monogramı kullanılır. */
+  shareImage?: { src: string; width: number; height: number };
   /** Önizleme alt metni; düz metin veya üç dilli nesne olabilir. */
   previewAlt?: LocalizedText | string;
   /** Detay sayfası galerisi; tanımlı değilse galeri bloğu hiç render edilmez. */
   gallery?: ProjectGalleryItem[];
+  /** Detay sayfası anlatım bölümleri; tanımlı değilse hiçbir şey render edilmez. */
+  sections?: ProjectSection[];
   featured: boolean;
   year?: string;
   client?: string;

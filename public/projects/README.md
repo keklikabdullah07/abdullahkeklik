@@ -1,8 +1,12 @@
 # public/projects — Proje Ekran Görüntüleri
 
-Bu klasör gerçek proje ekran görüntüleri içindir. Şu an iki tanıtım sitesi ekran görüntüsü içerir:
-`rehabis-preview.webp` ve `kresyanimda-preview.webp`; her ikisi de ilgili ürünün tanıtım
-sitesinin ana sayfasının 1200×750 ölçüsündeki görüntüsüdür.
+Bu klasör proje ekran görüntüleri içindir.
+
+- `kresyanimda-preview.webp`, `rehasyon-preview.webp`: tanıtım sitesinin ana sayfası (kapak, 16:10).
+  Rehasyon kapağı paylaşım (Open Graph) görseli olarak da kullanılır.
+- `rehasyon-ogrenciler.webp`, `rehasyon-raporlar.webp`, `rehasyon-yoklama.webp`: örnek verili panel
+  görünümleri (1600×1154). Proje sayfasının bölümlerinde altyazıyla gösterilir; bir proje en çok
+  3 bölüm görseli alır (`sections[].image` alanı, `src/data/projects.ts`).
 
 ## Ekran görüntüsü ekleme adımları
 

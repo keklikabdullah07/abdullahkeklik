@@ -1,9 +1,12 @@
 import fs from "node:fs";
 import path from "node:path";
+import { generateMetadata } from "@/app/works/[slug]/page";
+import { resolveLocalizedAlt } from "@/components/ProjectPreview";
 import { initialProjects } from "@/data/projects";
 import { getProjectSourceBadge, getPublicRepoUrl } from "@/services/projectService";
 import type { Project, ProjectSource } from "@/types/project";
 import { describe, expect, it } from "vitest";
+import nextConfig from "../../next.config";
 
 const VALID_SOURCES: readonly ProjectSource[] = ["github", "gitlab", "private"];
 const PUBLIC_DIR = path.resolve(process.cwd(), "public");
@@ -26,9 +29,9 @@ const synthetic = (overrides: Partial<Project>): Project => ({
 });
 
 describe("Vitrin Projeleri Veri Bütünlüğü ve Küratörlü Kaynak Sözleşmesi", () => {
-  it("vitrin tam olarak Rehabis ve Kreş Yanımda kayıtlarını bu sırayla taşır", () => {
-    expect(initialProjects.map((project) => project.slug)).toEqual(["rehabis", "kresyanimda"]);
-    expect(initialProjects.map((project) => project.title)).toEqual(["Rehabis", "Kreş Yanımda"]);
+  it("vitrin tam olarak Rehasyon ve Kreş Yanımda kayıtlarını bu sırayla taşır", () => {
+    expect(initialProjects.map((project) => project.slug)).toEqual(["rehasyon", "kresyanimda"]);
+    expect(initialProjects.map((project) => project.title)).toEqual(["Rehasyon", "Kreş Yanımda"]);
   });
 
   it("her proje geçerli bir küratörlü kaynak (github | gitlab | private) taşır", () => {
@@ -102,7 +105,7 @@ describe("Vitrin Projeleri Veri Bütünlüğü ve Küratörlü Kaynak Sözleşme
 
     // Slug -> canlı adres eşleşmesi küratörlü kayıtla birebir aynı olmalı.
     const expectedLiveUrls: Record<string, string> = {
-      rehabis: "https://rehabis.abdullahkeklik.com.tr",
+      rehasyon: "https://rehasyon.com",
       kresyanimda: "https://kresyanimda.abdullahkeklik.com.tr",
     };
 
@@ -186,9 +189,71 @@ describe("Spec 0036 — proje metinleri üç dilde (TR / EN / KU)", () => {
     }
   });
 
-  it("Rehabis vitrin satırı aktif kullanımı Türkçe tagline içinde söyler", () => {
-    const rehabis = initialProjects.find((project) => project.slug === "rehabis");
-    expect(rehabis, "rehabis kaydı bulunmalı").toBeDefined();
-    expect(rehabis?.tagline.tr ?? "").toContain("aktif olarak kullanılıyor");
+  it("Rehasyon vitrin satırı aktif kullanımı Türkçe tagline içinde söyler", () => {
+    const rehasyon = initialProjects.find((project) => project.slug === "rehasyon");
+    expect(rehasyon, "rehasyon kaydı bulunmalı").toBeDefined();
+    expect(rehasyon?.tagline.tr ?? "").toContain("aktif olarak kullanılıyor");
+  });
+});
+
+describe("Spec 0038 — Rehasyon ad değişikliği ve anlatım bölümleri", () => {
+  const rehasyon = initialProjects.find((project) => project.slug === "rehasyon");
+
+  it("yeni kimlik alanlarını taşır ve eski ad görünür veride kalmaz", () => {
+    expect(rehasyon?.id).toBe("proj-rehasyon");
+    expect(JSON.stringify(initialProjects)).not.toMatch(/rehabis/i);
+  });
+
+  it("eski proje adresi kalıcı olarak yenisine yönlenir", async () => {
+    expect(await nextConfig.redirects?.()).toContainEqual({
+      source: "/works/rehabis",
+      destination: "/works/rehasyon",
+      permanent: true,
+    });
+  });
+
+  it("beş bölümü sırayla ve her metni üç dilde taşır", () => {
+    const sections = rehasyon?.sections ?? [];
+    expect(sections.map((section) => section.id)).toEqual([
+      "problem",
+      "features",
+      "roles",
+      "decisions",
+      "status",
+    ]);
+
+    const texts = sections.flatMap((section) => [
+      section.heading,
+      ...(section.body ? [section.body] : []),
+      ...(section.items ?? []).flatMap((item) => [...(item.title ? [item.title] : []), item.text]),
+    ]);
+    for (const text of texts) {
+      for (const locale of ["tr", "en", "ku"] as const) {
+        expect(text[locale].trim().length, `${text.tr} (${locale})`).toBeGreaterThan(0);
+      }
+    }
+  });
+
+  it("en çok 3 ek görsel alır; tanımlı her görsel diskte vardır ve alt metinlidir", () => {
+    const images = (rehasyon?.sections ?? []).flatMap((section) => section.image ?? []);
+    expect(images.length).toBe(3);
+    for (const image of images) {
+      expect(publicPathExists(image.src), `${image.src} diskte yok`).toBe(true);
+      expect(fs.statSync(path.join(PUBLIC_DIR, image.src)).size).toBeLessThan(150 * 1024);
+      expect(resolveLocalizedAlt(image.alt, "ku")).toBeTruthy();
+      expect(image.caption.tr).toContain("örnek verilerle");
+      expect(image.caption.en).toContain("sample data");
+      expect(image.caption.ku).toContain("daneyên nimûne");
+    }
+  });
+
+  it("paylaşım görseli yeni kapaktır", async () => {
+    const metadata = await generateMetadata({ params: Promise.resolve({ slug: "rehasyon" }) });
+    expect(JSON.stringify(metadata.openGraph)).toContain("/projects/rehasyon-preview.webp");
+  });
+
+  it("Kreş Yanımda anlatım bölümü taşımaz", () => {
+    const kres = initialProjects.find((project) => project.slug === "kresyanimda");
+    expect(kres?.sections).toBeUndefined();
   });
 });

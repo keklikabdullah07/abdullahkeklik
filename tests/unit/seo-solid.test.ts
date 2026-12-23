@@ -10,9 +10,9 @@ describe("SOLID Refactoring & ProjectService Layer", () => {
   });
 
   it("getProjectBySlug geçerli slug için doğru projeyi bulur", () => {
-    const rehabis = getProjectBySlug("rehabis");
-    expect(rehabis).toBeDefined();
-    expect(rehabis?.title).toBe("Rehabis");
+    const rehasyon = getProjectBySlug("rehasyon");
+    expect(rehasyon).toBeDefined();
+    expect(rehasyon?.title).toBe("Rehasyon");
 
     const nonExistent = getProjectBySlug("non-existent-slug");
     expect(nonExistent).toBeUndefined();

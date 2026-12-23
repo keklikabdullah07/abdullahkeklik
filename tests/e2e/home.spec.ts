@@ -223,7 +223,7 @@ test.describe("Partridge — Müşteri Odaklı Ana Sayfa (Spec 0032)", () => {
 
     // Kök neden (kanıtlı, spec 0036 AC-5): `next dev` /works/[slug] rotasını ilk istekte derliyor.
     // 8 paralel işçi altında derleme 3,8–6,8 sn sürüyor ve tıklama -> URL süresi toHaveURL'ün
-    // 5 sn'lik varsayılan penceresini aşıyor (ilk GET /works/rehabis 4,7–11,9 sn). Üretim
+    // 5 sn'lik varsayılan penceresini aşıyor (ilk GET /works/rehasyon 4,7–11,9 sn). Üretim
     // derlemesinde rota SSG ile önceden üretildiği için 75/75 ölçümde medyan 423 ms, en kötü
     // 611 ms — ziyaretçi etkilenmiyor. Bu yüzden yalnızca bu testte rotayı önceden ısıtıyoruz;
     // src ve genel zaman aşımları değişmedi.
@@ -316,7 +316,7 @@ test.describe("Partridge — Müşteri Odaklı Ana Sayfa (Spec 0032)", () => {
     // Her proje kendi tanıtım sitesine bağlanır.
     const liveLinks = works.getByRole("link", { name: /Siteyi aç/i });
     await expect(liveLinks).toHaveCount(2);
-    await expect(liveLinks.nth(0)).toHaveAttribute("href", "https://rehabis.abdullahkeklik.com.tr");
+    await expect(liveLinks.nth(0)).toHaveAttribute("href", "https://rehasyon.com");
     await expect(liveLinks.nth(1)).toHaveAttribute(
       "href",
       "https://kresyanimda.abdullahkeklik.com.tr",

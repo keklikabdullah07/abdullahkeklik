@@ -73,21 +73,21 @@ const collectStrings = (page: import("@playwright/test").Page) =>
 
 const EN = {
   region: /Projects/i,
-  rehabisTagline: "Management system for special education centres. In active use at one centre.",
+  rehasyonTagline: "Management system for special education centres. In active use at one centre.",
   kresTagline: "Management and parent communication app for nurseries (in development)",
-  rehabisDescription:
-    "Student records, attendance, transport planning, report tracking and cash records in one panel. In active use at a special education and rehabilitation centre. A demo is available to organisations on request.",
+  rehasyonDescription:
+    "Student records, attendance, transport planning, report tracking and cash records in one panel. A demo is available to organisations on request.",
   visitSite: "VISIT WEBSITE",
   dict: EN_DICT,
 };
 
 const KU = {
   region: /Proje/i,
-  rehabisTagline:
+  rehasyonTagline:
     "Pergala rêveberiyê ji bo navendên perwerdehiya taybet. Navendek wê bi awayekî çalak bi kar tîne.",
   kresTagline: "Sepana rêveberiyê û têkiliya bi dêûbavan re ji bo kreşan (tê pêşxistin)",
-  rehabisDescription:
-    "Qeydên xwendekaran, amadebûn, plana servîsê, şopandina raporan û kase di yek panelê de. Navendeke perwerdehiya taybet û rehabîlîtasyonê wê bi awayekî çalak bi kar tîne. Ji bo saziyan demo li ser daxwazê tê vekirin.",
+  rehasyonDescription:
+    "Qeydên xwendekaran, amadebûn, plana servîsê, şopandina raporan û kase di yek panelê de. Ji bo saziyan demo li ser daxwazê tê vekirin.",
   visitSite: "BIÇE MALPERÊ",
   dict: KU_DICT,
 };
@@ -123,23 +123,23 @@ for (const [code, strings] of [
     // --- Vitrin ---
     const works = page.getByRole("region", { name: strings.region });
     await expect(works).toBeVisible();
-    await expect(works.getByText(strings.rehabisTagline)).toBeVisible();
+    await expect(works.getByText(strings.rehasyonTagline)).toBeVisible();
     await expect(works.getByText(strings.kresTagline)).toBeVisible();
     await expectNoTurkish("/");
 
     // Süpürme gerçekten metin topluyor ve atlama bağlantısı aktif dilde.
     expect(await collectStrings(page)).toContain(strings.dict.a11y.skipLink);
 
-    // --- Detay: /works/rehabis ---
-    await page.goto("/works/rehabis");
+    // --- Detay: /works/rehasyon ---
+    await page.goto("/works/rehasyon");
 
-    await expect(page.getByRole("heading", { level: 1 })).toContainText("Rehabis");
+    await expect(page.getByRole("heading", { level: 1 })).toContainText("Rehasyon");
     await expect(
       page.getByRole("link", { name: new RegExp(strings.visitSite, "i") }),
     ).toBeVisible();
-    await expect(page.getByText(strings.rehabisDescription)).toBeVisible();
+    await expect(page.getByText(strings.rehasyonDescription)).toBeVisible();
     await expect(page.getByText("SİTEYE GİT")).toHaveCount(0);
-    await expectNoTurkish("/works/rehabis");
+    await expectNoTurkish("/works/rehasyon");
 
     // --- Detay: /works/kresyanimda ---
     const kresResponse = await page.goto("/works/kresyanimda");
