@@ -22,20 +22,15 @@ export function RevealOnScroll({
 }: RevealOnScrollProps) {
   const shouldReduceMotion = useReducedMotion();
 
-  if (shouldReduceMotion) {
-    return <div className={className}>{children}</div>;
-  }
-
+  // Düz <div> dönmek yasak: sunucunun satır içi opacity:0 stili React tarafından
+  // kaldırılmadığı için bölüm hareket azaltma açıkken görünmez kalır.
   return (
     <motion.div
       initial={{ opacity: 0, y: yOffset }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "-40px" }}
-      transition={{
-        duration,
-        delay,
-        ease: EASE_EDITORIAL,
-      }}
+      animate={shouldReduceMotion ? { opacity: 1, y: 0 } : undefined}
+      whileInView={shouldReduceMotion ? undefined : { opacity: 1, y: 0 }}
+      viewport={shouldReduceMotion ? undefined : { once: true, margin: "-40px" }}
+      transition={shouldReduceMotion ? { duration: 0 } : { duration, delay, ease: EASE_EDITORIAL }}
       className={className}
     >
       {children}

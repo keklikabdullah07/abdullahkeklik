@@ -23,7 +23,9 @@ export function EditorialHero() {
   };
 
   const itemVariants = {
-    hidden: { opacity: 0, y: shouldReduceMotion ? 0 : 16 },
+    // Geometri sabit: sunucu HTML'i ile istemci ilk render'i ayni olmalı,
+    // aksi halde hareket azaltma açıkken hidrasyon uyuşmazlığı oluşur.
+    hidden: { opacity: 0, y: 16 },
     visible: {
       opacity: 1,
       y: 0,
@@ -35,7 +37,7 @@ export function EditorialHero() {
   };
 
   const medallionVariants = {
-    hidden: { opacity: 0, scale: shouldReduceMotion ? 1 : 0.94 },
+    hidden: { opacity: 0, scale: 0.94 },
     visible: {
       opacity: 1,
       scale: 1,

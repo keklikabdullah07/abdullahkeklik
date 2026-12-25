@@ -61,7 +61,7 @@ export function CuratedWorks() {
           return (
             <motion.article
               key={project.id}
-              initial={{ opacity: 0, y: shouldReduceMotion ? 0 : 12 }}
+              initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: shouldReduceMotion ? 0 : 0.35, ease: EASE_EDITORIAL }}
               className="group relative py-8 md:py-10 px-4 -mx-4 rounded-lg transition-colors duration-300 hover:bg-surface/40 flex flex-col md:flex-row md:items-center gap-4 md:gap-6"
